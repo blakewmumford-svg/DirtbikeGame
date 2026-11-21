@@ -213,6 +213,15 @@ body.touch-mode #hud-toggle::after{content:''}
 @media(max-width:360px){#touch-controls .touch-pad{width:140px}#touch-controls button{font-size:11px}}
 @media(max-height:500px){#touch-controls [data-hold=boost]{min-height:54px}#touch-controls{height:150px}#touch-controls .touch-pad{width:min(156px,calc((100vw - 32px)/2));gap:5px}#touch-controls button{min-height:46px}#touch-controls .touch-tools{bottom:0}#touch-controls .touch-pad{bottom:40px}#touch-controls .touch-tricks{bottom:145px}body.touch-mode:not(.menu-open) #speedometer{top:52px;bottom:auto;width:65px}}
 
+
+/* Direct settings access on keyboard, touch and controller devices. */
+#open-debug-settings{position:fixed;top:55px;right:156px;z-index:7;min-height:44px;padding:7px 8px;border:1px solid #829aa6;border-radius:9px;background:#203b48;color:white;font:700 12px system-ui;touch-action:manipulation}
+body.menu-open #open-debug-settings,#tuner.collapsed{display:none}
+#tuner:not(.collapsed){top:var(--debug-panel-top,105px);max-height:calc(100dvh - var(--debug-panel-top,105px) - 8px)}
+#tuner .tuner-body{max-height:calc(100dvh - var(--debug-panel-top,105px) - 68px)}
+body.touch-device #tuner .tuner-header button,body.touch-mode #tuner .tuner-header button{display:block;min-height:44px}
+#open-debug-settings:focus-visible{outline:3px solid white;outline-offset:3px}
+
 </style></head><body class="menu-open stage-lobby"><button id="hud-toggle" type="button" aria-controls="hud" aria-expanded="false" title="Show ride details (I)">☰ Info (I)</button><div id="hud" hidden><b>🏍️ <span id="map-hud-name">DESERT STUNT PARK</span> · V3Z</b><div id="speed">0 km/h</div><div id="status">Ready to ride</div><div id="angle">Wheelie angle: 0°</div><div id="lean-angle">Turn lean: 0° (upright)</div><div id="air-spin-hud">Air spin: 0° · stationary</div><div id="crash-hud">Crash system: ready · J repairs, R resets</div><div id="momentum-hud">Rolling: forward · world momentum preserved</div><div id="gamepad-hud">🎮 Controller: not connected</div><div style="font-size:12px;opacity:.8">CIRCULAR ISLAND · Fall off the edge for a moon cutscene · G: tune · J: repair · R: reset</div></div><div id="speedometer" aria-label="Speedometer and engine rev indicator">
 <svg viewBox="0 0 200 200" role="img" aria-label="Speed and revs">
 <circle cx="100" cy="100" r="87" fill="#0c1820" stroke="#59727b" stroke-width="4"/>
@@ -225,7 +234,7 @@ body.touch-mode #hud-toggle::after{content:''}
 <text x="100" y="125" text-anchor="middle" fill="#fff" font-size="32" font-weight="850" id="dial-speed">0</text>
 <text x="100" y="143" text-anchor="middle" fill="#9db8c3" font-size="12">km/h</text>
 <text x="100" y="166" text-anchor="middle" fill="#e9a5a0" font-size="10">REV / REDLINE</text>
-</svg></div><button id="reset">Reset bike (R)</button><div id="room-hud" role="status" aria-live="polite"></div><div id="lobby-model-tip">🏍️ <b id="lobby-paint-name">ORANGE GAS BIKE</b><div>YOUR RIDER • READY TO RIDE</div></div><button id="open-main-menu" type="button" title="Return to the main lobby (M)">☰ Menu (M)</button><div id="help">W / ↑ accelerate (AIR: backflip) · S / ↓ brake (AIR: frontflip) · A D steer (AIR: flat spins) · Tap Space to wheelie · W balances · Backspace boost + gas · Shift AIR no-hander · Ctrl AIR superman · Alt AIR can-can · C camera · Enter debug · H hitboxes · T contacts · P pause · O step · J repair here · R reset spawn · 🎮 RT / R2 backflip in air · LT / L2 frontflip in air · LS steer / air spin · Tap A to wheelie · RB boost</div><aside id="tuner" aria-label="Real-time bike tuning">
+</svg></div><button id="reset">Reset bike (R)</button><div id="room-hud" role="status" aria-live="polite"></div><div id="lobby-model-tip">🏍️ <b id="lobby-paint-name">ORANGE GAS BIKE</b><div>YOUR RIDER • READY TO RIDE</div></div><button id="open-main-menu" type="button" title="Return to the main lobby (M)">☰ Menu (M)</button><button id="open-debug-settings" type="button" aria-label="Debug settings" aria-controls="tuner" aria-expanded="false">⚙ Debug</button><div id="help">W / ↑ accelerate (AIR: backflip) · S / ↓ brake (AIR: frontflip) · A D steer (AIR: flat spins) · Tap Space to wheelie · W balances · Backspace boost + gas · Shift AIR no-hander · Ctrl AIR superman · Alt AIR can-can · C camera · Enter debug · H hitboxes · T contacts · P pause · O step · J repair here · R reset spawn · 🎮 RT / R2 backflip in air · LT / L2 frontflip in air · LS steer / air spin · Tap A to wheelie · RB boost</div><aside id="tuner" aria-label="Real-time bike tuning">
  <div class="tuner-header"><strong>⚙️ Live Tuning Garage <span id="dirty-dot" title="Changes since named preset (your ride is autosaved)">●</span></strong><button id="toggle-tuner" type="button">Hide (Enter)</button></div>
  <div class="tuner-body">
   <nav class="tabs" aria-label="Tuning categories"><button type="button" class="active" data-tab="Ride">Ride</button><button type="button" data-tab="Lean">Turn lean</button><button type="button" data-tab="Air">Air tricks</button><button type="button" data-tab="Shocks">Shocks</button><button type="button" data-tab="Camera">Camera</button><button type="button" data-tab="Crash">Crashes</button><button type="button" data-tab="Debug">Debug</button><button type="button" data-tab="Controller">Controller</button></nav>
@@ -1350,7 +1359,19 @@ document.querySelectorAll('#tuner [data-tab]').forEach(b=>b.addEventListener('cl
  activeTab=b.dataset.tab;document.querySelectorAll('#tuner [data-tab]').forEach(t=>t.classList.toggle('active',t===b));renderFields();persistCurrent();
 }));
 function openDebugSettings(){const open=activeTab==='Debug'&&!tuner.classList.contains('collapsed');activeTab='Debug';document.querySelectorAll('#tuner [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab==='Debug'));renderFields();if(open||tuner.classList.contains('collapsed'))toggleTuner();}
-function toggleTuner(){const hidden=tuner.classList.toggle('collapsed');document.getElementById('toggle-tuner').textContent=hidden?'Show (Enter)':'Hide (Enter)'}
+function syncDebugSettingsButton(){
+ const hidden=tuner.classList.contains('collapsed'),touch=document.body.classList.contains('touch-device')||document.body.classList.contains('touch-mode');
+ document.getElementById('open-debug-settings').setAttribute('aria-expanded',String(!hidden));
+ document.getElementById('toggle-tuner').textContent=touch?(hidden?'Open':'Close'):(hidden?'Show (Enter)':'Hide (Enter)');
+}
+function positionDebugSettingsButton(){
+ const menu=document.getElementById('open-main-menu'),button=document.getElementById('open-debug-settings'),rect=menu.getBoundingClientRect();if(!rect.width)return;
+ button.style.left=rect.left+'px';button.style.right='auto';button.style.top=rect.bottom+6+'px';button.style.width=Math.max(72,rect.width)+'px';
+ document.documentElement.style.setProperty('--debug-panel-top',button.getBoundingClientRect().bottom+8+'px');
+}
+function toggleTuner(){tuner.classList.toggle('collapsed');syncDebugSettingsButton()}
+document.getElementById('open-debug-settings').addEventListener('click',()=>{clearTouchInput();openDebugSettings();document.activeElement?.blur?.()});
+addEventListener('resize',()=>requestAnimationFrame(positionDebugSettingsButton));
 document.getElementById('toggle-tuner').addEventListener('click',toggleTuner);
 document.getElementById('save-preset').addEventListener('click',savePreset);
 document.getElementById('load-preset').addEventListener('click',loadPreset);
@@ -1386,8 +1407,8 @@ function updateTouchVisibility(){
  const visible=touchPreference==='on'||touchPreference==='auto'&&coarse;
  document.body.classList.toggle('touch-device',coarse);document.body.classList.toggle('touch-mode',visible);if(!visible)clearTouchInput();
  const select=document.getElementById('touch-preference');if(select)select.value=touchPreference;
- mountMusicControls(menuStage);
- if(coarse||visible){document.getElementById('hud-toggle').textContent='☰ Info';document.getElementById('open-main-menu').textContent='☰ Menu';document.getElementById('reset').textContent='Reset bike';}
+ mountMusicControls(menuStage);syncDebugSettingsButton();positionDebugSettingsButton();
+ if(coarse||visible){document.getElementById('hud-toggle').textContent='☰ Info';document.getElementById('open-main-menu').textContent='☰ Menu';document.getElementById('reset').textContent='Reset bike';positionDebugSettingsButton();}
 }
 function setupTouchControls(){
  const root=document.createElement('div');root.id='touch-controls';root.setAttribute('role','group');root.setAttribute('aria-label','Touch riding controls');
@@ -2533,7 +2554,7 @@ function changeMenuChoice(direction){
 }
 function showMenuStage(stage){
  menuStage=stage;clearTouchInput();if(stage!=='riding')clearTireDust();mountMusicControls(stage);if(stage!=='riding'){stopRideSounds();rampSound(rideAudio.master?.gain,0,.015)}mountRoomPanel(stage);document.body.classList.toggle('menu-open',stage!=='riding');document.body.classList.toggle('stage-lobby',stage==='lobby');document.body.classList.toggle('stage-maps',stage==='maps');if(typeof announceIdentity==='function')announceIdentity();
- if(stage==='riding')document.activeElement?.blur?.();
+ if(stage==='riding'){document.activeElement?.blur?.();positionDebugSettingsButton();syncDebugSettingsButton();}
  document.getElementById('menu-lobby').hidden=stage!=='lobby';document.getElementById('menu-bikes').hidden=stage!=='bikes';document.getElementById('menu-maps').hidden=stage!=='maps';
  if(stage!=='riding')for(const k of Object.keys(keys))keys[k]=false;
 }
