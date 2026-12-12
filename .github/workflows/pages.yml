@@ -6,6 +6,7 @@ on:
     paths:
       - dirtbike_wheelie_landing_fixed.html
       - .github/workflows/pages.yml
+      - 'gonk/**'
   workflow_dispatch:
 
 permissions:
@@ -30,6 +31,8 @@ jobs:
         run: |
           mkdir -p _site
           cp dirtbike_wheelie_landing_fixed.html _site/index.html
+          mkdir -p _site/gonk
+          cp gonk/index.html _site/gonk/index.html
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
