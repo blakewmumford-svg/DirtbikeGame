@@ -322,3 +322,9 @@ The yard view supports scrolling on phones and in full screen. Each hosted train
 The woodland course extends the yard to around 59 simulated meters and includes slopes, boulders and two creek crossings. Hosted training keeps the previously saved weights and candidate count and scores them again on the extended course. The separate beginner robot uses the original controller seeds and trains only during the active viewing session. Removing it does not affect the main controller or mission.
 
 Keep Tablet On is a saved browser preference. The toolbar shows the chosen On or Off setting, while the footer shows whether the browser has granted the actual wake lock. Other controls can request a fresh lock after fullscreen or permission changes without changing the preference. The simulator source is `gonk/simulator/index.html`.
+
+### Multiple beginner robots — December 12, 2026
+
+Main Gonkbot has a permanent camera button. **Create beginner** adds numbered robots with separate session-only controller training. Tap a beginner’s numbered button to delete it and **Go to that one** to follow it. Deleting the watched beginner returns the camera to Main Gonkbot. The beginners share the guide rover, selected drills, and typed, spoken, and automatic questions. The camera’s question panel shows the selected robot’s answer. The shared GitHub checkpoint and existing device keys still belong to Main Gonkbot.
+
+The simulator is still `gonk/simulator/index.html`. The headless trainer retains the previous simulation rules, controller weights, candidate count, and saved mission as input to the next batch. The save watcher can continue to publish local simulator HTML edits from a synchronized, authenticated checkout.

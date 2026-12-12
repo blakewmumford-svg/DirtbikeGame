@@ -12,4 +12,4 @@ GitHub Actions trains the simulated controller every 30 minutes and publishes it
 
 The woodland loop extends the course beyond the original yard. Training now rewards progress into the woodland as well as following, balance, and obstacle avoidance. When the course changes, the trainer keeps the saved controller and candidate count and measures it against the new terrain.
 
-**Add beginner** puts a second robot near the main one with the original controller settings. It trains independently during the session. **Watch beginner** changes the camera and **Remove beginner** removes only that comparison robot.
+**Create beginner** adds a numbered robot with the original controller settings. Each beginner trains independently during the current session. Use **Go to that one** to watch a beginner, or tap its numbered name to delete it. Tap **Main Gonkbot** to return to the permanent main robot. The guide rover, practice activities, and typed, spoken, and automatic questions are shared by the group. GitHub and device saves continue to track Main Gonkbot.

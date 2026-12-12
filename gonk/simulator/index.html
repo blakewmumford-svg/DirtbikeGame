@@ -32,10 +32,22 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .yard-full .layout>aside{position:static;width:auto;max-height:none;overflow:visible}
 .yard-full .badge{top:calc(var(--toolbar-height,50px) + 12px);bottom:auto}
 @media(max-width:520px){.view{height:83vh;height:83svh}.yard-full .view{height:100vh;height:100dvh}.yard-full .badge{top:auto;bottom:12px}}
+.robot-controls{display:flex;align-items:flex-start;gap:6px;flex:1 1 100%;min-width:0}
+.robot-controls button{min-height:40px;flex-shrink:0}
+.robot-controls button[aria-pressed=true]{border-color:#bed383;color:#d9edb4}
+#beginnerList{display:flex;gap:6px;min-width:0;overflow-x:auto;padding:1px 2px 4px}
+.beginner-card{display:grid;gap:4px;flex:none;text-align:center}
+.beginner-card button:first-child{color:#ffd19d}
+@media(max-width:520px){.yard-full .robot-controls button{min-height:36px}}
 #awakePreference{margin-left:.3em;padding:.12em .36em;border-radius:.3em;background:#403b37;color:#e3cec0}#keepAwake[aria-pressed=true] #awakePreference{background:#2e4535;color:#c2efbd}</style>
-<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="spawnBeginner">Add beginner</button> <button id="removeBeginner" hidden>Remove beginner</button> <button id="watchBeginner" aria-pressed="false" hidden>Watch beginner</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
-<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" aria-live="polite"></small><small id="awakeState" role="status"></small></footer></article><aside>
-<small>GONK'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
+<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
+<section class="robot-controls" aria-label="Robots">
+<button id="watchMain" type="button" aria-pressed="true">Main Gonkbot</button>
+<button id="spawnBeginner" type="button">Create beginner</button>
+<div id="beginnerList"></div>
+</section></header>
+<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small id="questionRobot">Main Gonkbot</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" role="status"></small><small id="awakeState" role="status"></small></footer></article><aside>
+<small>MAIN GONKBOT'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
 <small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button><p><small id="cloudTraining">Checking GitHub training…</small></p></aside></div>
 <details><summary>How GONK learns to balance</summary><p>GONK estimates tilt from a simulated gyro and accelerometer. The trainer tries different corrections and scores each controller on how well it follows the guide while avoiding falls and collisions. When GONK tips forward, both wheel motors briefly accelerate to catch up with the body. The camera limits that boost when a block is close. Unstable motion, slopes and gravel can still cause falls. After a fall, the simulator assists GONK back upright for another attempt.</p><p>The phone camera mode shows GONK’s first-person view. The color strip shows the virtual camera’s depth scan. Red means a nearby obstacle and amber means a low beam. GONK uses the scan to slow down and steer. It backs up and turns after contact. Hitbox view shows the solid volumes used by the simulation. GONK checks front and rear clearance after a fall. If the space is obstructed, the simulator places him in the nearest clear pose it can find. Each visible gravel stone has a fitted contact shape under the tires. Hitbox outlines show solid props, ramps and gravel near GONK. The wheel readout shows each tire’s contact height. The hips and knees bend independently to keep the body level side to side. GONK can still pitch forward or backward while balancing. GONK starts in solo practice. Release the guide rover when you want him to follow it again. The grapple drill uses swept collision checks on the hook and socket rim. GONK changes leg height to align the hook. A question is sent to the original V14 response logic every two minutes of unpaused viewing. Answers appear in the top-right panel and V14 sound replies are shown as GONK counts. Driving continues during each answer.</p></details>
 </main><script type="text/plain" id="v14GonkRecording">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</script>
@@ -966,7 +978,7 @@ const screen=new THREE.MeshStandardMaterial({color:0x173744,emissive:0x112835,em
 box(chassis,screen,0,.387,.267,.565,.248,.012);
 const pixel=new THREE.MeshBasicMaterial({color:0xabf4ff});
 const eyes=[-.105,.105].map(x=>box(chassis,pixel,x,.398,.277,.062,.106,.006));
-sign(chassis,'GONK',0,.147,.244,.23,.059);
+const mainNameplate=sign(chassis,'MAIN GONKBOT',0,.147,.244,.32,.068);
 for(let x of [-.274,.274])for(let y of [.10,.57]){
   const screw=shape(new THREE.CylinderGeometry(.017,.017,.009,10),steel,chassis,x,y,.245);
   screw.rotation.x=Math.PI/2;
@@ -1386,15 +1398,15 @@ function lineUpHook(s,dt){
     startHook(s);
   }
 }
-function drawGrapple(s){
+function drawGrapple(s,body){
   station.visible=s.drill&&!s.grappleHits||Boolean(s.hook);
   socketAssembly.position.y=s.socketHeight;
   socketLight.emissiveIntensity=s.latched?2.5:.65;
   const hook=s.hook;
   hookView.visible=tether.visible=Boolean(hook);
   if(!hook)return;
-  chassis.updateWorldMatrix(true,false);
-  chassis.localToWorld(muzzleView.set(0,.174,.359));
+  body.updateWorldMatrix(true,false);
+  body.localToWorld(muzzleView.set(0,.174,.359));
   endView.set(hook.x,hook.y,hook.z);
   hookView.position.copy(endView);
   hookView.lookAt(endView.clone().add(tetherDirection.subVectors(endView,muzzleView)));
@@ -1470,6 +1482,7 @@ function deliverLiveQuestion(){
   if(demo.questionPending||!pendingLiveQuestions.length)return;
   const next=pendingLiveQuestions.shift();
   queueQuestion(demo,next.index,next.text);
+  for(const bot of beginners.values())bot.questions.push(next);
   if(paused){
     finishQuestion(demo);
     demo.answerUntil=demo.time;
@@ -1845,14 +1858,17 @@ function readCamera(s){
 const pace=.92;
 const trialLength=lapLength/pace*1.47;
 const fixed=.032;
-function tick(s,weights,dt){
+function tick(s,weights,dt,sharedGuide){
   s.time+=dt;
   if(s.drill){
     s.grappleClock+=dt;
     lineUpHook(s,dt);
     if(s.grappleClock>8||(!s.hook&&(s.grappleHits||s.shots>=3)))s.drill=false;
   }
-  if(s.guideReleased&&!s.drill){
+  if(sharedGuide){
+    s.guideReleased=sharedGuide.guideReleased;
+    s.guideX=sharedGuide.guideX;s.guideZ=sharedGuide.guideZ;s.guideYaw=sharedGuide.guideYaw;
+  }else if(s.guideReleased&&!s.drill){
     if(s.entryTravel<guideEntry.getLength()){
       s.entryTravel+=dt*.82;
       const u=Math.min(1,s.entryTravel/guideEntry.getLength());
@@ -2128,20 +2144,10 @@ function updateBot(display=demo,refresh=true){
   guide.position.set(display.guideX,surface(display.guideX,display.guideZ),display.guideZ);
   guide.rotation.y=display.guideYaw;
   beaconMat.emissiveIntensity=1.45+.85*Math.sin(display.time*8);
-  drawGrapple(display);drawDebug(display,fallPose);
+
   if(!refresh)return;
   el('grapple').textContent=display.drill?display.grappleState:(display.grappleHits?'Latched successfully':'Practice complete');
-  const questionText=display.questionText??lastQuestion?.text;
-  const answer=display.questionText
-    ? (display.reply?{text:display.reply,count:display.responseCount}:null)
-    : lastQuestion?.answer;
-  el('prompt').textContent=questionText??'Waiting for first question';
-  el('response').textContent=answer
-    ? answer.text+(answer.count?' · '+answer.count+' GONK'+(answer.count===1?'':'s'):'')
-    : questionText?'GONK is thinking…':'';
-  const remaining=Math.max(0,Math.ceil(nextLiveQuestion-watchingClock));
-  el('nextQuestion').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
-    el('levelState').textContent=fallPose?'Fall recovery':Math.abs(support.left-support.right)>.018?'Leveling · '+(support.right>support.left?'right leg compressed':'left leg compressed'):'Body level side to side';
+  el('levelState').textContent=fallPose?'Fall recovery':Math.abs(support.left-support.right)>.018?'Leveling · '+(support.right>support.left?'right leg compressed':'left leg compressed'):'Body level side to side';
   el('contacts').textContent='L '+support.left.toFixed(2)+' m / R '+support.right.toFixed(2)+' m';
   const feature=terrainFeatures.find(part=>profile(part,display.z)>0&&Math.abs(display.x)<1.10);
   const gap=Math.hypot(display.x-display.guideX,display.z-display.guideZ);
@@ -2182,27 +2188,26 @@ function restartDemo(){
   }
   demoNumber++;activeWeights=[...training.weights];
 }
-el('restart').onclick=restartDemo;
+el('restart').onclick=()=>{
+  restartDemo();
+  resetBeginners();
+};
 el('rockCrawl').onclick=()=>{
   restartDemo();
   Object.assign(demo,{x:0,z:5.9,yaw:0,waypoint:2,guideReleased:false,drill:false,rockCrawl:true,crouch:.35});
   el('releaseGuide').textContent='Release guide rover';
   el('releaseGuide').setAttribute('aria-pressed','false');
+  resetBeginners();
   if(paused)el('pause').click();
 };
 el('releaseGuide').onclick=()=>{
   cloudPositionPending=false;
   demo.guideReleased=!demo.guideReleased;
   if(demo.guideReleased)yardAudio.play('guide');
-  if(demo.guideReleased)demo.rockCrawl=false;
   demo.entryTravel=demo.travel=0;
   demo.guideX=bay.x;demo.guideZ=bay.z;demo.guideYaw=bay.yaw;
-  demo.nextSample=0;demo.nextFrame=0;
-  if(!demo.guideReleased){
-    const nearest=soloWaypoints.reduce((best,point,i)=>
-      Math.hypot(point[0]-demo.x,point[1]-demo.z)<Math.hypot(soloWaypoints[best][0]-demo.x,soloWaypoints[best][1]-demo.z)?i:best,0);
-    demo.waypoint=(nearest+1)%soloWaypoints.length;
-  }
+  setGuideActivity(demo);
+  for(const bot of beginners.values())setGuideActivity(bot.state);
   el('releaseGuide').textContent=demo.guideReleased?'Park guide rover':'Release guide rover';
   el('releaseGuide').setAttribute('aria-pressed',String(demo.guideReleased));
 };
@@ -2210,6 +2215,7 @@ el('testRecovery').onclick=()=>{
   restartDemo();
   Object.assign(demo,{x:-1.42,z:1.70,yaw:Math.PI/2,tilt:.63,fallAngle:-1,fallClock:fallDuration,drill:false,falls:1});
   sweepFall(demo,0);
+  resetBeginners(true);
   if(paused)el('pause').click();
 };
 el('hitboxes').onclick=()=>{
@@ -2247,7 +2253,7 @@ function finishTraining(result,job){
   refreshTraining();
   if(fastJob&&batch>0){
     batch--;
-    if(!batch){el('train').disabled=false;el('train').textContent='Fast train';restartDemo()}
+    if(!batch){el('train').disabled=false;el('train').textContent='Fast train';el('restart').click()}
   }
   if(batch){
     el('train').textContent='Training · '+batch+' left';
@@ -2275,7 +2281,7 @@ function initializeTrainer(){
     };
     trainingWorker.onerror=()=>{
       trainingWorker.terminate();trainingWorker=null;
-      if(beginner)beginner.busy=false;
+      beginnerTrainingJob=null;
       const retry=trainingBusy;
       trainingBusy=false;
       if(retry)requestTraining();
@@ -2804,63 +2810,146 @@ setInterval(refreshCloudTraining,300000);
 window.addEventListener('focus',refreshCloudTraining);
 refreshCloudTraining();
 
-let beginner=null, beginnerSerial=0, watchBeginner=false, beginnerTrainingClock=0;
-function addBeginner(){
-  if(beginner)return;
-  const state=setup(4107);
-  const direction=[-1,1,-1,1];
-  let placed=false;
-  for(const width of [1.15,1.55,2.05]){
-    for(const [i,side] of direction.entries()){
-      const back=i<2?0:.65;
-      const x=demo.x+Math.cos(demo.yaw)*width*side-Math.sin(demo.yaw)*back;
-      const z=demo.z-Math.sin(demo.yaw)*width*side-Math.cos(demo.yaw)*back;
-      if(collision(state,x,z,demo.yaw,0,.38))continue;
-      Object.assign(state,{x,z,yaw:demo.yaw,drill:false,crouch:.38,waypoint:demo.waypoint});
-      placed=true;break;
+const beginners=new Map();
+let beginnerSerial=0, watchedBeginner=null, beginnerTrainingJob=null, beginnerTrainingClock=0;
+
+function findBeginnerSpawn(state,occupied){
+  const {yaw}=demo;
+  const sideX=Math.cos(yaw), sideZ=-Math.sin(yaw);
+  for(let distance=1.15;distance<=8;distance+=1.15){
+    for(let step=0;step<12;step++){
+      const angle=step*Math.PI/6;
+      const x=demo.x+distance*(sideX*Math.cos(angle)-sideZ*Math.sin(angle));
+      const z=demo.z+distance*(sideZ*Math.cos(angle)+sideX*Math.sin(angle));
+      if(occupied.some(other=>Math.hypot(other.x-x,other.z-z)<1.05))continue;
+      if(!collision(state,x,z,yaw,0,state.crouch))return {x,z,yaw};
     }
-    if(placed)break;
   }
-  if(!placed){
-    el('beginnerState').textContent='No free space beside GONK. Try again in a wider spot.';
+  return null;
+}
+function makeBeginnerState(seed){
+  const state=setup(seed,demo.guideReleased);
+  Object.assign(state,{
+    x:demo.x,z:demo.z,yaw:demo.yaw,waypoint:demo.waypoint,crouch:demo.crouch,
+    drill:demo.drill,socketHeight:demo.socketHeight,rockCrawl:demo.rockCrawl,
+    guideX:demo.guideX,guideZ:demo.guideZ,guideYaw:demo.guideYaw,nextQuestion:Infinity
+  });
+  return state;
+}
+function setGuideActivity(state){
+  state.guideReleased=demo.guideReleased;
+  state.guideX=demo.guideX;state.guideZ=demo.guideZ;state.guideYaw=demo.guideYaw;
+  state.nextSample=state.nextFrame=0;
+  if(state.guideReleased){
+    state.rockCrawl=false;
+  }else{
+    const distance=point=>Math.hypot(point[0]-state.x,point[1]-state.z);
+    const nearest=soloWaypoints.reduce((best,point,i)=>distance(point)<distance(soloWaypoints[best])?i:best,0);
+    state.waypoint=(nearest+1)%soloWaypoints.length;
+  }
+}
+function resetBeginners(blocked=false){
+  const occupied=[demo];
+  for(const bot of beginners.values()){
+    const previous=bot.state;
+    const state=makeBeginnerState(bot.seed+demoNumber*77);
+    // The grapple socket and blocked recovery drill use fixed starting positions.
+    if(blocked){
+      Object.assign(state,{tilt:demo.tilt,fallAngle:demo.fallAngle,fallClock:demo.fallClock,falls:1});
+      sweepFall(state,0);
+    }else if(!demo.drill){
+      Object.assign(state,findBeginnerSpawn(state,occupied));
+    }
+    if(previous.questionPending){
+      queueQuestion(state,previous.question,previous.questionText);
+      state.questionAt=previous.questionAt-previous.time;
+    }else{
+      state.questionText=previous.questionText;state.reply=previous.reply;
+      state.responseCount=previous.responseCount;
+    }
+    occupied.push(state);
+    bot.state=state;
+  }
+}
+function addBeginner(){
+  const id=beginnerSerial+1, seed=4107+id*77;
+  const state=makeBeginnerState(seed);
+  const spawn=findBeginnerSpawn(state,[demo,...Array.from(beginners.values(),bot=>bot.state)]);
+  if(!spawn){
+    el('beginnerState').textContent='No space near Main Gonkbot. Try a wider spot.';
     return;
   }
+  Object.assign(state,spawn,{drill:false});
+  if(demo.questionPending)queueQuestion(state,demo.question,demo.questionText);
   const rig=rover.clone(true);
   const original=[],copy=[];
   rover.traverse(node=>original.push(node));
   rig.traverse(node=>copy.push(node));
   const counterpart=part=>copy[original.indexOf(part)];
-  const beginnerShell=mat(0xbd985c,.5,.27);
-  for(const mesh of copy)if(mesh.material===pale)mesh.material=beginnerShell;
+  const shell=mat(0xbd985c,.5,.27);
+  for(const mesh of copy)if(mesh.material===pale)mesh.material=shell;
   const copiedChassis=counterpart(chassis);
-  sign(copiedChassis,'BEGINNER',0,.15,.251,.26,.065,'#ffe4aa','#382f23');
+  copiedChassis.remove(counterpart(mainNameplate));
+  const name='Beginner Robot '+id;
+  const nameplate=sign(copiedChassis,name,0,.15,.251,.36,.074,'#ffe4aa','#382f23');
   scene.add(rig);
-  beginner={
-    id:++beginnerSerial,state,training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
+  const card=document.createElement('div');
+  card.className='beginner-card';
+  const remove=document.createElement('button'), watch=document.createElement('button');
+  const stats=document.createElement('small');
+  remove.type=watch.type='button';
+  const deleteMark=document.createElement('span');
+  deleteMark.setAttribute('aria-hidden','true');
+  deleteMark.textContent=' ×';
+  remove.append(name,deleteMark);
+  remove.setAttribute('aria-label','Delete '+name);
+  remove.title='Delete '+name;
+  remove.onclick=()=>removeBeginner(id);
+  watch.textContent='Go to that one';
+  watch.setAttribute('aria-label','Go to '+name);
+  watch.setAttribute('aria-pressed','false');
+  watch.onclick=()=>watchRobot(id);
+  card.append(remove,watch,stats);
+  el('beginnerList').append(card);
+  el('beginnerList').scrollLeft=el('beginnerList').scrollWidth;
+  beginnerSerial=id;
+  const bot={
+    id,seed,name,state,questions:[],training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
     legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
-    busy:false,weight:[...fresh().weights]
+    eyes:eyes.map(counterpart),shell,nameplate,card,watch,stats
   };
-  beginnerTrainingClock=0;
-  el('spawnBeginner').hidden=true;
-  el('removeBeginner').hidden=el('watchBeginner').hidden=false;
-  renderBeginner(true);
+  beginners.set(id,bot);
+  el('beginnerState').textContent=name+' created.';
+  renderBeginner(bot,true);
 }
-function removeBeginner(){
-  if(!beginner)return;
-  scene.remove(beginner.rig);
-  beginner=null;watchBeginner=false;
-  el('spawnBeginner').hidden=false;
-  el('removeBeginner').hidden=el('watchBeginner').hidden=true;
-  el('watchBeginner').textContent='Watch beginner';
-  el('watchBeginner').setAttribute('aria-pressed','false');
-  el('beginnerState').textContent='';
+function removeBeginner(id){
+  const bot=beginners.get(id);
+  if(!bot)return;
+  if(watchedBeginner===id)watchRobot(null);
+  beginners.delete(id);
+  scene.remove(bot.rig);
+  bot.shell.dispose();
+  bot.nameplate.geometry.dispose();
+  bot.nameplate.material.map.dispose();
+  bot.nameplate.material.dispose();
+  bot.card.remove();
+  el('spawnBeginner').focus({preventScroll:true});
+  el('beginnerState').textContent=bot.name+' deleted.';
 }
-function renderBeginner(refresh){
-  if(!beginner)return;
-  const {state,rig,pivot,copiedChassis,legs:links}=beginner;
+function watchRobot(id){
+  const bot=beginners.get(id);
+  if(id!==null&&!bot)return;
+  beginners.get(watchedBeginner)?.watch.setAttribute('aria-pressed','false');
+  watchedBeginner=id;
+  bot?.watch.setAttribute('aria-pressed','true');
+  el('watchMain').setAttribute('aria-pressed',String(id===null));
+  el('questionRobot').textContent=bot?.name??'Main Gonkbot';
+  if(cameraMode===2)el('camera').click();
+}
+function renderBeginner(bot,refresh){
+  const {state,rig,pivot,copiedChassis,legs:links}=bot;
   const support=state.ground??wheelGround(state.x,state.z,state.yaw);
   const rest=state.fallClock>0?restingPose(state):null;
-  rig.rotation.order='YXZ';
   rig.rotation.set(rest?.root??0,state.yaw,0,'YXZ');
   rig.position.set(state.x,support.mean+(rest?.rise??0),state.z);
   pivot.rotation.x=rest?.lean??state.tilt;
@@ -2871,36 +2960,60 @@ function renderBeginner(refresh){
     link.hip.rotation.x=hip;link.knee.rotation.x=knee;
     link.wheel.rotation.x=state.wheelTurn[i]-pivot.rotation.x-hip-knee;
   });
-  if(refresh)el('beginnerState').textContent='Beginner · '+beginner.training.round+' candidates · '+state.falls+' falls';
+  bot.eyes.forEach(eye=>eye.scale.y=state.time%4.9<.12?.18:1);
+  if(refresh)bot.stats.textContent=bot.training.round+' tested · '+state.falls+' falls';
+}
+function updateQuestionPanel(display,watchingMain){
+  const questionText=display.questionText??(watchingMain?lastQuestion?.text:null);
+  const answer=display.questionText
+    ? (display.reply?{text:display.reply,count:display.responseCount}:null)
+    : watchingMain?lastQuestion?.answer:null;
+  el('prompt').textContent=questionText??'Waiting for first question';
+  el('response').textContent=answer
+    ? answer.text+(answer.count?' · '+answer.count+' GONK'+(answer.count===1?'':'s'):'')
+    : questionText?'GONK is thinking…':'';
+  const remaining=Math.max(0,Math.ceil(nextLiveQuestion-watchingClock));
+  el('nextQuestion').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
+}
+function deliverBeginnerQuestion(bot){
+  const {state,questions}=bot;
+  if(!state.questionPending&&questions.length){
+    const next=questions.shift();
+    queueQuestion(state,next.index,next.text);
+  }
+  if(paused&&state.questionPending){
+    finishQuestion(state);
+    state.answerUntil=state.time;
+  }
 }
 function finishBeginnerTraining(result,id){
-  if(beginner?.id!==id)return;
-  beginner.training=result;
-  beginner.weight=[...result.weights];
-  beginner.busy=false;
+  if(beginnerTrainingJob!==id)return;
+  beginnerTrainingJob=null;
+  const bot=beginners.get(id);
+  if(bot)bot.training=result;
 }
 async function trainBeginnerInSlices(state,id){
   if(state.score===null){state.score=await scoreInSlices(state.weights);state.initial=state.score}
-  if(beginner?.id!==id)return;
+  if(!beginners.has(id)){
+    finishBeginnerTraining(state,id);
+    return;
+  }
   const candidate=mutateWeights(state.weights,state.round+1);
   finishBeginnerTraining(commitCandidate(state,candidate,await scoreInSlices(candidate)),id);
 }
 function requestBeginnerTraining(){
-  if(!beginner||beginner.busy||batch||trainingBusy)return;
-  beginner.busy=true;
-  const state={...beginner.training,weights:[...beginner.training.weights]};
-  if(trainingWorker)trainingWorker.postMessage({state,job:'beginner:'+beginner.id});
-  else trainBeginnerInSlices(state,beginner.id);
+  if(!beginners.size||beginnerTrainingJob!==null||batch||trainingBusy)return;
+  // Give each beginner a turn before returning to one that has already trained.
+  const bot=Array.from(beginners.values()).reduce((first,next)=>
+    next.training.round<first.training.round?next:first);
+  beginnerTrainingJob=bot.id;
+  const state={...bot.training,weights:[...bot.training.weights]};
+  if(trainingWorker)trainingWorker.postMessage({state,job:'beginner:'+bot.id});
+  else trainBeginnerInSlices(state,bot.id);
+  beginnerTrainingClock=0;
 }
 el('spawnBeginner').onclick=addBeginner;
-el('removeBeginner').onclick=removeBeginner;
-el('watchBeginner').onclick=()=>{
-  if(!beginner)return;
-  watchBeginner=!watchBeginner;
-  el('watchBeginner').textContent=watchBeginner?'Watch main GONK':'Watch beginner';
-  el('watchBeginner').setAttribute('aria-pressed',String(watchBeginner));
-  if(cameraMode===2)el('camera').click();
-};
+el('watchMain').onclick=()=>watchRobot(null);
 
 let previous=performance.now(),accumulator=0,trainingClock=0,hudClock=0;
 let previousPose=null;
@@ -2971,17 +3084,18 @@ renderer.setAnimationLoop(now=>{
       previousPose=savePose(demo);
       const soundBefore=yardAudio.active()?yardAudio.snapshot(demo):null;
       tick(demo,activeWeights,fixed);
-      if(beginner&&performance.now()<deadline)tick(beginner.state,beginner.weight,fixed);
+      for(const bot of beginners.values()){
+        deliverBeginnerQuestion(bot);
+        tick(bot.state,bot.training.weights,fixed,demo);
+      }
       if(soundBefore)yardAudio.observe(soundBefore,demo);
       accumulator-=fixed;
       if(performance.now()>deadline)break;
     }
-    if(demo.time>trialLength)restartDemo();
-    if(beginner){
-      beginnerTrainingClock+=elapsed;
-      if(beginnerTrainingClock>4.1&&!beginner.busy&&!trainingBusy&&!batch){
-        beginnerTrainingClock=0;requestBeginnerTraining();
-      }
+    if(demo.time>trialLength)el('restart').click();
+    if(beginners.size){
+      beginnerTrainingClock+=wallDelta;
+      if(beginnerTrainingClock>4.1)requestBeginnerTraining();
     }
     if(!batch&&trainingClock>2.4){if(!trainingBusy)requestTraining();trainingClock=0}
   }
@@ -2996,9 +3110,16 @@ renderer.setAnimationLoop(now=>{
   yardAudio.update(demo,elapsed);
   const display=onscreenPose();
   updateBot(display,refresh);
-  renderBeginner(refresh);
-  const cameraSubject=watchBeginner&&beginner?beginner.state:display;
-  const faceRig=watchBeginner&&beginner?beginner.copiedChassis:chassis;
+  for(const bot of beginners.values()){
+    if(paused)deliverBeginnerQuestion(bot);
+    renderBeginner(bot,refresh);
+  }
+  const watched=beginners.get(watchedBeginner);
+  const cameraSubject=watched?.state??display;
+  const faceRig=watched?.copiedChassis??chassis;
+  drawGrapple(cameraSubject,faceRig);
+  drawDebug(cameraSubject,cameraSubject.fallClock>0?restingPose(cameraSubject):null);
+  if(refresh)updateQuestionPanel(cameraSubject,!watched);
   desired.set(follow?cameraSubject.x:0,follow?surface(cameraSubject.x,cameraSubject.z)+.58:0,follow?cameraSubject.z:24);
   target.lerp(desired,1-Math.exp(-7*elapsed));
   const heading=(follow?cameraSubject.yaw+Math.PI+.28:.52)+orbitOffset;
