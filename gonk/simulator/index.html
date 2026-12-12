@@ -33,8 +33,8 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .yard-full .badge{top:calc(var(--toolbar-height,50px) + 12px);bottom:auto}
 @media(max-width:520px){.view{height:83vh;height:83svh}.yard-full .view{height:100vh;height:100dvh}.yard-full .badge{top:auto;bottom:12px}}
 </style>
-<main><header><div><small>GONKBOT MOTION LAB</small><h1>Level-leg training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-describedby="awakeState">Keep screen awake</button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
-<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="awakeState" role="status"></small></footer></article><aside>
+<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-describedby="awakeState">Keep screen awake</button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="spawnBeginner">Add beginner</button> <button id="removeBeginner" hidden>Remove beginner</button> <button id="watchBeginner" aria-pressed="false" hidden>Watch beginner</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
+<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" aria-live="polite"></small><small id="awakeState" role="status"></small></footer></article><aside>
 <small>GONK'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
 <small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button><p><small id="cloudTraining">Checking GitHub training…</small></p></aside></div>
 <details><summary>How GONK learns to balance</summary><p>GONK estimates tilt from a simulated gyro and accelerometer. The trainer tries different corrections and scores each controller on how well it follows the guide while avoiding falls and collisions. When GONK tips forward, both wheel motors briefly accelerate to catch up with the body. The camera limits that boost when a block is close. Unstable motion, slopes and gravel can still cause falls. After a fall, the simulator assists GONK back upright for another attempt.</p><p>The phone camera mode shows GONK’s first-person view. The color strip shows the virtual camera’s depth scan. Red means a nearby obstacle and amber means a low beam. GONK uses the scan to slow down and steer. It backs up and turns after contact. Hitbox view shows the solid volumes used by the simulation. GONK checks front and rear clearance after a fall. If the space is obstructed, the simulator places him in the nearest clear pose it can find. Each visible gravel stone has a fitted contact shape under the tires. Hitbox outlines show solid props, ramps and gravel near GONK. The wheel readout shows each tire’s contact height. The hips and knees bend independently to keep the body level side to side. GONK can still pitch forward or backward while balancing. GONK starts in solo practice. Release the guide rover when you want him to follow it again. The grapple drill uses swept collision checks on the hook and socket rim. GONK changes leg height to align the hook. A question is sent to the original V14 response logic every two minutes of unpaused viewing. Answers appear in the top-right panel and V14 sound replies are shown as GONK counts. Driving continues during each answer.</p></details>
@@ -49,8 +49,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script><script type="text/plain" id="trainer-source">const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const surface=(x,z)=>smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
-const loose=(x,z)=>smooth(6.1,8,z);
+const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
+const mapRevision='woodland-v1';
+const surface=(x,z)=>{
+  const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
+  const north=smooth(24,31,z);
+  const bank=Math.exp(-((z-39)**2)/2.3);
+  const crossing=Math.max(0,1-smooth(1.15,2.45,Math.abs(x+12.2)),1-smooth(1.15,2.45,Math.abs(x-10.1)));
+  const hills=.39*Math.sin((z-32)*.32)+.31*Math.cos(x*.3-z*.12)+.14*Math.sin(x*1.08+z*.66);
+  return yard*(1-north)+north*(hills*(1-bank)+(.20*crossing-.42*(1-crossing))*bank);
+};
+const loose=(x,z)=>smooth(6.1,8,z)*(1-.62*smooth(23,28,z)+.38*smooth(33,35,z)*(1-smooth(35,38,z))+.34*smooth(47,50,z));
 const leftWheelX=-.441, rightWheelX=.441;
 const terrainFeatures=[
   {x:rightWheelX,z:7.62,w:.28,length:1.08,height:.14,crest:.40,name:'Right-wheel bumps'},
@@ -83,7 +92,7 @@ function addRock(x,y,z,rx,ry,rz){
 }
 function rockSurface(x,z){
   let height=crawlerSurface(x,z);
-  if(z<5.8||z>26.3)return height;
+  if(z<5.8||z>yardEnd)return height;
   for(let i=Math.floor((x-.14)*3);i<=Math.floor((x+.14)*3);i++){
     for(let j=Math.floor((z-.14)*3);j<=Math.floor((z+.14)*3);j++){
       for(const rock of gravelBins.get(i+':'+j)??[]){
@@ -112,7 +121,7 @@ function wheelGround(x,z,yaw){
 }
 
 const route=new THREE.CatmullRomCurve3([
-  [0,2.7],[0,4.6],[0,7.3],[0,11.2],[0,13.6],[-2.1,15.2],[-8,14.1],[-12.5,18],[-8,23.7],[-1,24],[5,22],
+  [0,2.7],[0,4.6],[0,7.3],[0,11.2],[0,13.6],[-2.1,15.2],[-8,14.1],[-12.5,18],[-9,24],[-10.9,29],[-12.2,35],[-12.2,39],[-12.2,43],[-9,48],[-5,51],[2,50],[7,47],[10.1,43],[10.1,39],[10.1,35],[12.5,30],[12.5,26],[8.8,22],
   [9.8,19.4],[12.7,15.8],[11.8,11],[7.3,8],[4.5,5.2],[3.8,3.4],
   [4.3,-1.6],[2.0,-2.8],[0,-2.4],[0,-.65]
 ].map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal');
@@ -129,14 +138,17 @@ const guideEntry=new THREE.CatmullRomCurve3([
   new THREE.Vector3(.36,0,4.18),route.getPointAt(exitU)
 ]);
 
+const woodlandWaypoints=[[-7.2,20.0],[-9.3,24.9],[-10.6,30.7],[-12.2,35.6],[-12.2,39],[-12.2,42.1],
+  [-10.7,46.7],[-7.3,50.3],[-3,51.3],[3.8,50.1],[7.2,46.8],[10.1,42.5],[10.1,39],
+  [10.1,35.9],[12.4,29.7],[12.45,25.4],[8.45,21.1],[3.5,22.8],[-4.55,23.3],[-6.6,19.6]];
 const soloWaypoints=[
   [0,3.25],[0,5.9],[0,7.18],[0,8.12],[0,8.8],[0,9.85],[0,10.8],
-  [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],[-6.3,14.85],
+  [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],...woodlandWaypoints,[-6.3,14.85],
   [-9.3,13.7],[-6.7,10.1],[-4.3,7.7],[-1.65,5.0],[0,4.4]
 ];
 const storeKey='gonk.crawler.training.1';
 const evaluationSeeds=[106,383,887];
-const fresh=()=>({round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
+const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 
 const seeded=seed=>{
   const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
@@ -320,7 +332,7 @@ function setup(seed,released=false){
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
     nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,guideX:p.x,guideZ:p.z,
-    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
+    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
   if(collision(state,state.x,state.z))recover(state);
@@ -452,7 +464,7 @@ function overlaps(part,box){
   return true;
 }
 function collision(s,x,z,yaw=s.yaw,tilt=s.tilt,crouch=s.crouch){
-  if(Math.abs(x)>17||z>25.53||z< -6.34)return true;
+  if(Math.abs(x)>yardLimit||z>yardEnd||z< -6.34)return true;
   const obstacles=localSolids(s,x,z,1.12);
   return obstacles.length&&robotShapes(s,x,z,yaw,tilt,crouch).some(part=>obstacles.some(obstacle=>overlaps(part,obstacle)));
 }
@@ -574,7 +586,7 @@ function readCamera(s){
       const y=lens+hit*probeSlope;
       if(y>=block.minY-.16&&y<=block.maxY+.11)depth=hit;
     }
-    depth=Math.min(depth, (dx>0?16.65-x:-16.65-x)/dx,(dz>0?25.6-z:-5.7-z)/dz);
+    depth=Math.min(depth, (dx>0?yardLimit-x:-yardLimit-x)/dx,(dz>0?yardEnd-z:-5.7-z)/dz);
     const beam=rayBox(x,z,dx,dz,{x:0,z:0,w:2.17,d:.34});
     im.push({depth,beam:beam<depth?beam:maxDepth});
   }
@@ -746,9 +758,13 @@ function tick(s,weights,dt){
   s.wheelTurn[0]+=s.left*dt/.166;s.wheelTurn[1]+=s.right*dt/.166;
   if(!s.drill&&(s.guideReleased?range>1.05&&range<3.25:range<3.2&&s.motor>.15)&&!reacting)s.good+=dt;
   s.error+=Math.min(9,Math.abs(range-2.0))*dt;
+  if(s.z>25&&!reacting&&Math.abs(s.motor)>.18){
+    s.woodlandSeconds+=dt;
+    s.furthestZone=Math.max(s.furthestZone,smooth(25,51,s.z));
+  }
 }
 function trialScore(s){
-  return 100*(s.good/s.time)+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
+  return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
 function scoreTrial(weights,seed){
   const s=setup(seed,seed%2===0);
@@ -982,8 +998,17 @@ for(const side of [-1,1]){
 const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
-const surface=(x,z)=>smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
-const loose=(x,z)=>smooth(6.1,8,z);
+const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
+const mapRevision='woodland-v1';
+const surface=(x,z)=>{
+  const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
+  const north=smooth(24,31,z);
+  const bank=Math.exp(-((z-39)**2)/2.3);
+  const crossing=Math.max(0,1-smooth(1.15,2.45,Math.abs(x+12.2)),1-smooth(1.15,2.45,Math.abs(x-10.1)));
+  const hills=.39*Math.sin((z-32)*.32)+.31*Math.cos(x*.3-z*.12)+.14*Math.sin(x*1.08+z*.66);
+  return yard*(1-north)+north*(hills*(1-bank)+(.20*crossing-.42*(1-crossing))*bank);
+};
+const loose=(x,z)=>smooth(6.1,8,z)*(1-.62*smooth(23,28,z)+.38*smooth(33,35,z)*(1-smooth(35,38,z))+.34*smooth(47,50,z));
 const leftWheelX=-.441, rightWheelX=.441;
 const terrainFeatures=[
   {x:rightWheelX,z:7.62,w:.28,length:1.08,height:.14,crest:.40,name:'Right-wheel bumps'},
@@ -1016,7 +1041,7 @@ function addRock(x,y,z,rx,ry,rz){
 }
 function rockSurface(x,z){
   let height=crawlerSurface(x,z);
-  if(z<5.8||z>26.3)return height;
+  if(z<5.8||z>yardEnd)return height;
   for(let i=Math.floor((x-.14)*3);i<=Math.floor((x+.14)*3);i++){
     for(let j=Math.floor((z-.14)*3);j<=Math.floor((z+.14)*3);j++){
       for(const rock of gravelBins.get(i+':'+j)??[]){
@@ -1061,35 +1086,33 @@ function terrainObstacleMesh(feature){
   const material=mat(feature.w>.40?0x856247:feature.x>0?0xae7746:0x526e75,.84);
   material.side=THREE.DoubleSide;
   const mesh=shape(geometry,material,scene,0,0,0);
-  mesh.userData.terrainSupport=true;
+  mesh.userData.terrainSupport=true;mesh.userData.debugTerrain=true;
   return mesh;
 }
 for(const feature of terrainFeatures)terrainObstacleMesh(feature);
 
 const yardMaterial=new THREE.MeshStandardMaterial({color:0x877968,map:concrete,roughness:.98});
-box(scene,mat(0x625d4d,.99),0,-.48,11,180,.08,180);
-const groundGeo=new THREE.PlaneGeometry(36,26,144,104);
+box(scene,mat(0x625d4d,.99),0,-.88,25,180,.08,180);
+const groundGeo=new THREE.PlaneGeometry(yardWidth+1,yardEnd+.8,172,238);
 groundGeo.rotateX(-Math.PI/2);
 const vertices=groundGeo.attributes.position;
 for(let i=0;i<vertices.count;i++){
-  const x=vertices.getX(i),z=vertices.getZ(i)+13.4;
+  const x=vertices.getX(i),z=vertices.getZ(i)+(yardEnd/2+.4);
   vertices.setXYZ(i,x,surface(x,z)-.015,z);
 }
 groundGeo.computeVertexNormals();
 shape(groundGeo,yardMaterial,scene,0,0,0);
-for(let x=-17;x<=17;x+=2){
-  const y=surface(x,25);
-  box(scene,dark,x,.63+y,25,.068,1.26,.068);
-  if(x<17){
-    box(scene,steel,x+1,.94+y,25,2,.046,.044);
-    box(scene,steel,x+1,.47+y,25,2,.046,.044);
-  }
+for(let x=-20.7;x<=20.7;x+=2.1){
+  const y=surface(x,58.1);
+  box(scene,dark,x,.62+y,58.1,.08,1.24,.08);
+  if(x<19)box(scene,wood,x+1.05,.73+y,58.1,2.1,.07,.06);
 }
 for(const side of [-1,1]){
-  for(let z=7;z<26;z+=2.2){
-    box(scene,dark,side*17,.66+surface(side*17,z),z,.075,1.32,.075);
-    box(scene,steel,side*17,.92+surface(side*17,z),z-1.1,.035,.057,2.2);
-    box(scene,steel,side*17,.44+surface(side*17,z),z-1.1,.035,.057,2.2);
+  for(let z=7;z<58.5;z+=2.4){
+    const x=side*(yardLimit+.23),y=surface(x,z);
+    box(scene,dark,x,.66+y,z,.075,1.32,.075);
+    box(scene,steel,x,.92+y,z-1.2,.035,.057,2.4);
+    box(scene,steel,x,.44+y,z-1.2,.035,.057,2.4);
   }
 }
 // Keep the original stones and contact data. Tile the draw calls so the camera
@@ -1100,8 +1123,10 @@ const gravelTiles=new Map();
 const rock=new THREE.Object3D();
 let gritSeed=93484;
 const gritRandom=()=>((gritSeed=(Math.imul(gritSeed,1664525)+1013904223)>>>0)/4294967296);
-for(let i=0;i<21000;i++){
-  const x=(gritRandom()-.5)*35,z=6+gritRandom()*20;
+for(let i=0;i<33500;i++){
+  const original=i<21000;
+  const x=(gritRandom()-.5)*(original?35:41),z=original?6+gritRandom()*20:26+gritRandom()*32;
+  if(!original&&Math.abs(z-39)<1.55)continue;
   const size=(.019+gritRandom()**3*.105)*(.4+.6*loose(x,z));
   if(Math.abs(x)<1.04&&terrainFeatures.some(feature=>profile(feature,z)>.004))continue;
   const y=surface(x,z)+.006;
@@ -1136,6 +1161,77 @@ barrier(5,15.8,2.5,.8);
 barrier(.5,20.8,2.2,.72);
 barrier(-9.35,17.5,1.75,1.35);
 barrier(10.5,7.0,2.7,.85);
+const gravelRoad=new THREE.MeshStandardMaterial({color:0x9c8a70,map:concrete,roughness:.98,side:THREE.DoubleSide});
+const bark=mat(0x47382b,.96), leaves=[mat(0x394c32,.98),mat(0x465a38,.98),mat(0x586541,.98)];
+function trailSurface(){
+  const positions=[],indices=[],uv=[];
+  for(let i=0;i<=112;i++){
+    const z=25.2+i*.30;
+    const meadow=(z-25.2)/33.6;
+    const center=-6.2-5.3*Math.sin(meadow*Math.PI/.93);
+    for(const side of [-1,1]){
+      const x=center+side*2.05;
+      positions.push(x,surface(x,z)+.012,z);uv.push(side===1?1:0,i/9);
+    }
+    if(i){const a=i*2;indices.push(a-2,a,a-1,a-1,a,a+1)}
+  }
+  const geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  const terrain=shape(geometry,gravelRoad,scene,0,0,0);
+  terrain.userData.terrainSupport=true;terrain.castShadow=false;
+}
+trailSurface();
+// Mix the orchard ground into the workshop surface at the access road, using vertex colors.
+groundGeo.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(vertices.count*3),3));
+const colors=groundGeo.attributes.color;
+for(let i=0;i<vertices.count;i++){
+  const x=vertices.getX(i),z=vertices.getZ(i);
+  const meadow=smooth(23,29,z);
+  const variation=.035*Math.sin(x*2.73+z*.67);
+  colors.setXYZ(i,1-.35*meadow+variation,1-.17*meadow+variation,1-.42*meadow+variation);
+}
+yardMaterial.vertexColors=true;
+yardMaterial.needsUpdate=true;
+function tree(x,z,height,wide){
+  const y=surface(x,z);
+  shape(new THREE.CylinderGeometry(.10*wide,.20*wide,height*.68,9),bark,scene,x,y+height*.34,z);
+  const crowns=[[0,.65,.50],[.27,.80,.46],[-.28,.89,.36],[.12,1.02,.34]];
+  for(const [dx,dy,scale] of crowns){
+    const mesh=shape(new THREE.IcosahedronGeometry(height*scale,1),leaves[Math.floor((z+dx+60)%3)],scene,x+dx*wide,y+height*dy,z);
+    mesh.scale.set(wide*.72,.68,wide*.83);
+    mesh.userData.terrainSupport=true;
+  }
+}
+for(const [x,z,h,w] of [[-18,24,3.7,1],[-19,30,4.2,1],[-17.4,35,3.8,.9],[-18,43,4.2,1],[-17.5,50,3.4,1],[-14,54,4,1],[-10,55,3.3,1],[-5,56,4.4,1],[-.5,55,3.8,1],[6,54,4.,1],[12,52,4.2,1],[17,47,4.3,1],[18,41,3.6,1],[19,31,3.7,1],[17.5,28,4,.9],[-3,35,2.8,.75],[2,30,3.2,.8],[1,46,3.,.75]])tree(x,z,h,w);
+function boulder(x,z,r){
+  const mesh=shape(new THREE.IcosahedronGeometry(r,1),mat(0x817e72,.94),scene,x,surface(x,z)+r*.35,z);
+  mesh.scale.set(1.13,.74,.93);mesh.rotation.y=(x+z)*.31;
+}
+for(const b of [[-15,27,1],[-6,26,1.3],[-16,37,.63],[-7,36,1.06],[-8.3,44,1.1],[-1,48,1.03],[2,45,.67],[9,48,1.08],[14,44,1.17],[10,33,.76],[4,31,.98]])boulder(...b);
+const water= new THREE.MeshStandardMaterial({color:0x597a7c,roughness:.27,metalness:.27});
+function creek(){
+  for(const [x,w] of [[-16.35,10.8],[-1.2,15.3],[15.97,9.4]]){
+    const sheet=box(scene,water,x,-.21,39,w,.015,2.55);
+    sheet.userData.terrainSupport=true;sheet.castShadow=false;
+  }
+  for(const x of [-12.2,10.1]){
+    for(let i=0;i<22;i++){
+      const z=36.1+i*.262;
+      const plank=box(scene,wood,x,surface(x,z)+.010,z,2.54,.037,.252);
+      plank.userData.terrainSupport=true;
+    }
+    for(const side of [-1,1])for(let z=36.17;z<=41.7;z+=1.33){
+      const y=surface(x+side*1.4,z);
+      box(scene,wood,x+side*1.39,y+.28,z,.11,.56,.14);
+      if(z<40.9)box(scene,wood,x+side*1.39,y+.55,z+.60,.08,.075,1.25);
+    }
+  }
+}
+creek();
+sign(scene,'WOODLAND LOOP',-4.0,1.15,25.5,2.6,.32).rotation.y=Math.PI;
+
 const guide=new THREE.Group();scene.add(guide);
 box(guide,amber,0,.235,0,.53,.20,.59);
 for(const x of [-.25,.25])for(const z of [-.20,.20])axle(guide,rubber,x,.11,z,.114,.077);
@@ -1144,7 +1240,7 @@ const beaconMat=new THREE.MeshStandardMaterial({color:0xffbb45,emissive:0xff6622
 shape(new THREE.CylinderGeometry(.10,.10,.14,20),beaconMat,guide,0,.71,0);
 sign(guide,'GUIDE',0,.26,-.301,.36,.105).rotation.y=Math.PI;
 const route=new THREE.CatmullRomCurve3([
-  [0,2.7],[0,4.6],[0,7.3],[0,11.2],[0,13.6],[-2.1,15.2],[-8,14.1],[-12.5,18],[-8,23.7],[-1,24],[5,22],
+  [0,2.7],[0,4.6],[0,7.3],[0,11.2],[0,13.6],[-2.1,15.2],[-8,14.1],[-12.5,18],[-9,24],[-10.9,29],[-12.2,35],[-12.2,39],[-12.2,43],[-9,48],[-5,51],[2,50],[7,47],[10.1,43],[10.1,39],[10.1,35],[12.5,30],[12.5,26],[8.8,22],
   [9.8,19.4],[12.7,15.8],[11.8,11],[7.3,8],[4.5,5.2],[3.8,3.4],
   [4.3,-1.6],[2.0,-2.8],[0,-2.4],[0,-.65]
 ].map(([x,z])=>new THREE.Vector3(x,0,z)),true,'centripetal');
@@ -1166,16 +1262,19 @@ box(guideBay,dark,0,.006,0,1.86,.012,1.38);
 for(const side of [-1,1])box(guideBay,amber,0,.14,side*.71,1.96,.28,.075);
 box(guideBay,steel,.98,.29,0,.12,.58,1.52);
 sign(guideBay,'GUIDE BAY',.98,.39,.065,.65,.14).rotation.y=-Math.PI/2;
+const woodlandWaypoints=[[-7.2,20.0],[-9.3,24.9],[-10.6,30.7],[-12.2,35.6],[-12.2,39],[-12.2,42.1],
+  [-10.7,46.7],[-7.3,50.3],[-3,51.3],[3.8,50.1],[7.2,46.8],[10.1,42.5],[10.1,39],
+  [10.1,35.9],[12.4,29.7],[12.45,25.4],[8.45,21.1],[3.5,22.8],[-4.55,23.3],[-6.6,19.6]];
 const soloWaypoints=[
   [0,3.25],[0,5.9],[0,7.18],[0,8.12],[0,8.8],[0,9.85],[0,10.8],
-  [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],[-6.3,14.85],
+  [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],...woodlandWaypoints,[-6.3,14.85],
   [-9.3,13.7],[-6.7,10.1],[-4.3,7.7],[-1.65,5.0],[0,4.4]
 ];
 const storeKey='gonk.crawler.training.1';
 const evaluationSeeds=[106,383,887];
-const fresh=()=>({round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
+const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 let training=fresh();
-try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved?.weights?.length===9&&saved.weights.every(Number.isFinite))training=saved}catch{}
+try{const saved=JSON.parse(localStorage.getItem(storeKey));if(saved?.weights?.length===9&&saved.weights.every(Number.isFinite))training=saved.map===mapRevision?saved:{...saved,map:mapRevision,score:null,initial:null}}catch{}
 const seeded=seed=>{
   const next=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
   next.seed=()=>seed;
@@ -1399,7 +1498,7 @@ function setup(seed,released=false){
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
     nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,guideX:p.x,guideZ:p.z,
-    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
+    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
   if(collision(state,state.x,state.z))recover(state);
@@ -1456,7 +1555,7 @@ scene.traverse(mesh=>{
   obstacle.lowBeam=mesh.userData.lowBeam;
   addWorldBox(obstacle);
 });
-for(const [x,z,hx,hz] of [[-17.3,4,.2,22],[17.3,4,.2,22],[0,25.7,17.5,.15],[0,-6.53,17.5,.15]]){
+for(const [x,z,hx,hz] of [[-21.2,26,.2,33],[21.2,26,.2,33],[0,59,21.5,.15],[0,-6.53,21.5,.15]]){
   addWorldBox(bounds(x,1.65,z,hx,1.65,hz));
 }
 function localSolids(s,x,z,radius,includeStation=true){
@@ -1566,7 +1665,7 @@ function overlaps(part,box){
   return true;
 }
 function collision(s,x,z,yaw=s.yaw,tilt=s.tilt,crouch=s.crouch){
-  if(Math.abs(x)>17||z>25.53||z< -6.34)return true;
+  if(Math.abs(x)>yardLimit||z>yardEnd||z< -6.34)return true;
   const obstacles=localSolids(s,x,z,1.12);
   return obstacles.length&&robotShapes(s,x,z,yaw,tilt,crouch).some(part=>obstacles.some(obstacle=>overlaps(part,obstacle)));
 }
@@ -1677,7 +1776,7 @@ const gravelDebug=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),debugM
 gravelDebug.frustumCulled=false;
 hitboxView.add(gravelDebug);
 scene.traverse(mesh=>{
-  if(!mesh.userData.terrainSupport)return;
+  if(!mesh.userData.debugTerrain)return;
   const overlay=new THREE.Mesh(mesh.geometry,debugMaterial);hitboxView.add(overlay);
 });
 const debugMatrix=new THREE.Matrix4(),axisVectors=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
@@ -1735,7 +1834,7 @@ function readCamera(s){
       const y=lens+hit*probeSlope;
       if(y>=block.minY-.16&&y<=block.maxY+.11)depth=hit;
     }
-    depth=Math.min(depth, (dx>0?16.65-x:-16.65-x)/dx,(dz>0?25.6-z:-5.7-z)/dz);
+    depth=Math.min(depth, (dx>0?yardLimit-x:-yardLimit-x)/dx,(dz>0?yardEnd-z:-5.7-z)/dz);
     const beam=rayBox(x,z,dx,dz,{x:0,z:0,w:2.17,d:.34});
     im.push({depth,beam:beam<depth?beam:maxDepth});
   }
@@ -1907,9 +2006,13 @@ function tick(s,weights,dt){
   s.wheelTurn[0]+=s.left*dt/.166;s.wheelTurn[1]+=s.right*dt/.166;
   if(!s.drill&&(s.guideReleased?range>1.05&&range<3.25:range<3.2&&s.motor>.15)&&!reacting)s.good+=dt;
   s.error+=Math.min(9,Math.abs(range-2.0))*dt;
+  if(s.z>25&&!reacting&&Math.abs(s.motor)>.18){
+    s.woodlandSeconds+=dt;
+    s.furthestZone=Math.max(s.furthestZone,smooth(25,51,s.z));
+  }
 }
 function trialScore(s){
-  return 100*(s.good/s.time)+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
+  return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
 function scoreTrial(weights,seed){
   const s=setup(seed,seed%2===0);
@@ -1945,7 +2048,7 @@ function missionSnapshot(s){
   if(s.drill||s.fallClock>0||Math.hypot(s.x,s.z-.86)<1.4)return null;
   const {random,live,questionText,question,reply,questionPending,fallPose,...data}=s;
   return {
-    version:1, savedAt:Date.now(), seed:random.seed(),
+    version:1, map:mapRevision, savedAt:Date.now(), seed:random.seed(),
     rover:{...data,question:-1,reply:'',questionPending:false,responseCount:0,
       responseMood:'neutral',answerUntil:0,fallPose:null,image:null,nextFrame:0}
   };
@@ -1954,12 +2057,22 @@ function restoreMission(saved){
   const rover=saved?.rover;
   if(saved?.version!==1||!Number.isFinite(saved.savedAt)||!Number.isInteger(saved.seed)||
     !Number.isFinite(rover?.x)||!Number.isFinite(rover?.z)||!Number.isFinite(rover?.yaw)||
-    Math.abs(rover.x)>17||rover.z< -6.34||rover.z>25.53||!Number.isFinite(rover.time)||
+    Math.abs(rover.x)>yardLimit||rover.z< -6.34||rover.z>yardEnd||!Number.isFinite(rover.time)||
     rover.time<0||rover.time>trialLength||rover.drill||rover.fallClock>0||
     Math.hypot(rover.x,rover.z-.86)<1.4)return null;
   const base=setup(saved.seed,Boolean(rover.guideReleased));
   for(const key of Object.keys(base)){
     if(key!=='random'&&Object.hasOwn(rover,key))base[key]=rover[key];
+  }
+  if(saved.map!==mapRevision){
+    if(base.waypoint>=12)base.waypoint+=woodlandWaypoints.length;
+    if(base.guideReleased){
+      const closest=guidePath.reduce((best,p,i)=>{
+        const old=guidePath[best];
+        return Math.hypot(p.x-base.guideX,p.z-base.guideZ)<Math.hypot(old.x-base.guideX,old.z-base.guideZ)?i:best;
+      },0);
+      base.travel=((closest/samples-exitU+1)%1)*lapLength;
+    }
   }
   base.question=-1;base.questionPending=false;base.reply='';base.responseCount=0;base.answerUntil=0;
   base.nextQuestion=Math.floor(base.time/questionInterval+1)*questionInterval;
@@ -2032,7 +2145,7 @@ function updateBot(display=demo,refresh=true){
   el('contacts').textContent='L '+support.left.toFixed(2)+' m / R '+support.right.toFixed(2)+' m';
   const feature=terrainFeatures.find(part=>profile(part,display.z)>0&&Math.abs(display.x)<1.10);
   const gap=Math.hypot(display.x-display.guideX,display.z-display.guideZ);
-  const terrain=feature?.name||(loose(display.x,display.z)>.18?'Gravel':'Workshop floor');
+  const terrain=feature?.name||(display.z>27?'Woodland trail':loose(display.x,display.z)>.18?'Gravel':'Workshop floor');
   el('intent').textContent=display.fallClock>.55?(display.fallImpact?'Resting against obstacle':'Fallen'):display.fallClock>0?'Assisted reset':display.time<display.relocatedUntil?'Moved to clear space':display.time<display.answerUntil?'Answering a question':display.drill?display.grappleState:display.time<display.turnUntil?'Backing away / turning':display.catching?'Accelerating to catch balance':display.image?.front<1.85?'Avoiding a block':display.dropout?'Weak beacon signal':!display.guideReleased?'Solo obstacle practice':gap>3.45?'Catching up':'Following guide';
   el('badge').textContent=(display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
   el('gyro').textContent=(display.gyro*180/Math.PI).toFixed(0)+'°/s';
@@ -2054,7 +2167,7 @@ el('pause').onclick=()=>{paused=!paused;if(paused)yardAudio.quiet();el('pause').
 el('speed').onclick=()=>{multiplier=multiplier===1?4:multiplier===4?10:1;el('speed').textContent=multiplier+'× speed'};
 el('camera').onclick=()=>{
   cameraMode=(cameraMode+1)%3;follow=cameraMode!==2;
-  radius=follow?4.8:35;elevation=follow?.34:.64;orbitOffset=0;
+  radius=follow?4.8:59;elevation=follow?.34:.64;orbitOffset=0;
   el('camera').textContent=['Follow camera','Phone camera','Yard camera'][cameraMode];
 };
 function restartDemo(){
@@ -2155,9 +2268,14 @@ function initializeTrainer(){
     const source=el('three-engine').textContent+'\n'+el('trainer-source').textContent;
     const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
     try{trainingWorker=new Worker(url)}finally{URL.revokeObjectURL(url)}
-    trainingWorker.onmessage=({data})=>finishTraining(data.state,data.job);
+    trainingWorker.onmessage=({data})=>{
+      if(typeof data.job==='string'&&data.job.startsWith('beginner:')){
+        finishBeginnerTraining(data.state,Number(data.job.slice(9)));
+      }else finishTraining(data.state,data.job);
+    };
     trainingWorker.onerror=()=>{
       trainingWorker.terminate();trainingWorker=null;
+      if(beginner)beginner.busy=false;
       const retry=trainingBusy;
       trainingBusy=false;
       if(retry)requestTraining();
@@ -2630,6 +2748,7 @@ let cloudCheckpoint=null, cloudRequest=false, cloudRefreshAt=0;
 function adoptCloudCheckpoint(){
   if(!cloudCheckpoint||trainingBusy)return;
   const state=cloudCheckpoint.state;
+  if(state.map!==mapRevision)return;
   if(training.score!==null&&state.score<=training.score)return;
   const firstTrial=demo.time<3;
   training={...state,weights:[...state.weights]};
@@ -2663,6 +2782,104 @@ async function refreshCloudTraining(){
 setInterval(refreshCloudTraining,300000);
 window.addEventListener('focus',refreshCloudTraining);
 refreshCloudTraining();
+
+let beginner=null, beginnerSerial=0, watchBeginner=false, beginnerTrainingClock=0;
+function addBeginner(){
+  if(beginner)return;
+  const state=setup(4107);
+  const direction=[-1,1,-1,1];
+  let placed=false;
+  for(const width of [1.15,1.55,2.05]){
+    for(const [i,side] of direction.entries()){
+      const back=i<2?0:.65;
+      const x=demo.x+Math.cos(demo.yaw)*width*side-Math.sin(demo.yaw)*back;
+      const z=demo.z-Math.sin(demo.yaw)*width*side-Math.cos(demo.yaw)*back;
+      if(collision(state,x,z,demo.yaw,0,.38))continue;
+      Object.assign(state,{x,z,yaw:demo.yaw,drill:false,crouch:.38,waypoint:demo.waypoint});
+      placed=true;break;
+    }
+    if(placed)break;
+  }
+  if(!placed){
+    el('beginnerState').textContent='No free space beside GONK. Try again in a wider spot.';
+    return;
+  }
+  const rig=rover.clone(true);
+  const original=[],copy=[];
+  rover.traverse(node=>original.push(node));
+  rig.traverse(node=>copy.push(node));
+  const counterpart=part=>copy[original.indexOf(part)];
+  const beginnerShell=mat(0xbd985c,.5,.27);
+  for(const mesh of copy)if(mesh.material===pale)mesh.material=beginnerShell;
+  const copiedChassis=counterpart(chassis);
+  sign(copiedChassis,'BEGINNER',0,.15,.251,.26,.065,'#ffe4aa','#382f23');
+  scene.add(rig);
+  beginner={
+    id:++beginnerSerial,state,training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
+    legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
+    busy:false,weight:[...fresh().weights]
+  };
+  beginnerTrainingClock=0;
+  el('spawnBeginner').hidden=true;
+  el('removeBeginner').hidden=el('watchBeginner').hidden=false;
+  renderBeginner(true);
+}
+function removeBeginner(){
+  if(!beginner)return;
+  scene.remove(beginner.rig);
+  beginner=null;watchBeginner=false;
+  el('spawnBeginner').hidden=false;
+  el('removeBeginner').hidden=el('watchBeginner').hidden=true;
+  el('watchBeginner').textContent='Watch beginner';
+  el('watchBeginner').setAttribute('aria-pressed','false');
+  el('beginnerState').textContent='';
+}
+function renderBeginner(refresh){
+  if(!beginner)return;
+  const {state,rig,pivot,copiedChassis,legs:links}=beginner;
+  const support=state.ground??wheelGround(state.x,state.z,state.yaw);
+  const rest=state.fallClock>0?restingPose(state):null;
+  rig.rotation.order='YXZ';
+  rig.rotation.set(rest?.root??0,state.yaw,0,'YXZ');
+  rig.position.set(state.x,support.mean+(rest?.rise??0),state.z);
+  pivot.rotation.x=rest?.lean??state.tilt;
+  const pose=solveLegs(support,pivot.rotation.x,state.crouch);
+  copiedChassis.position.y=pose.height;
+  links.forEach((link,i)=>{
+    const {hip,knee}=pose.joints[i];
+    link.hip.rotation.x=hip;link.knee.rotation.x=knee;
+    link.wheel.rotation.x=state.wheelTurn[i]-pivot.rotation.x-hip-knee;
+  });
+  if(refresh)el('beginnerState').textContent='Beginner · '+beginner.training.round+' candidates · '+state.falls+' falls';
+}
+function finishBeginnerTraining(result,id){
+  if(beginner?.id!==id)return;
+  beginner.training=result;
+  beginner.weight=[...result.weights];
+  beginner.busy=false;
+}
+async function trainBeginnerInSlices(state,id){
+  if(state.score===null){state.score=await scoreInSlices(state.weights);state.initial=state.score}
+  if(beginner?.id!==id)return;
+  const candidate=mutateWeights(state.weights,state.round+1);
+  finishBeginnerTraining(commitCandidate(state,candidate,await scoreInSlices(candidate)),id);
+}
+function requestBeginnerTraining(){
+  if(!beginner||beginner.busy||batch||trainingBusy)return;
+  beginner.busy=true;
+  const state={...beginner.training,weights:[...beginner.training.weights]};
+  if(trainingWorker)trainingWorker.postMessage({state,job:'beginner:'+beginner.id});
+  else trainBeginnerInSlices(state,beginner.id);
+}
+el('spawnBeginner').onclick=addBeginner;
+el('removeBeginner').onclick=removeBeginner;
+el('watchBeginner').onclick=()=>{
+  if(!beginner)return;
+  watchBeginner=!watchBeginner;
+  el('watchBeginner').textContent=watchBeginner?'Watch main GONK':'Watch beginner';
+  el('watchBeginner').setAttribute('aria-pressed',String(watchBeginner));
+  if(cameraMode===2)el('camera').click();
+};
 
 let previous=performance.now(),accumulator=0,trainingClock=0,hudClock=0;
 let previousPose=null;
@@ -2733,11 +2950,18 @@ renderer.setAnimationLoop(now=>{
       previousPose=savePose(demo);
       const soundBefore=yardAudio.active()?yardAudio.snapshot(demo):null;
       tick(demo,activeWeights,fixed);
+      if(beginner&&performance.now()<deadline)tick(beginner.state,beginner.weight,fixed);
       if(soundBefore)yardAudio.observe(soundBefore,demo);
       accumulator-=fixed;
       if(performance.now()>deadline)break;
     }
     if(demo.time>trialLength)restartDemo();
+    if(beginner){
+      beginnerTrainingClock+=elapsed;
+      if(beginnerTrainingClock>4.1&&!beginner.busy&&!trainingBusy&&!batch){
+        beginnerTrainingClock=0;requestBeginnerTraining();
+      }
+    }
     if(!batch&&trainingClock>2.4){if(!trainingBusy)requestTraining();trainingClock=0}
   }
   if(!paused&&now-lastMissionStore>4500){
@@ -2751,19 +2975,22 @@ renderer.setAnimationLoop(now=>{
   yardAudio.update(demo,elapsed);
   const display=onscreenPose();
   updateBot(display,refresh);
-  desired.set(follow?display.x:0,follow?surface(display.x,display.z)+.58:0,follow?display.z:8.5);
+  renderBeginner(refresh);
+  const cameraSubject=watchBeginner&&beginner?beginner.state:display;
+  const faceRig=watchBeginner&&beginner?beginner.copiedChassis:chassis;
+  desired.set(follow?cameraSubject.x:0,follow?surface(cameraSubject.x,cameraSubject.z)+.58:0,follow?cameraSubject.z:24);
   target.lerp(desired,1-Math.exp(-7*elapsed));
-  const heading=(follow?display.yaw+Math.PI+.28:.52)+orbitOffset;
+  const heading=(follow?cameraSubject.yaw+Math.PI+.28:.52)+orbitOffset;
   azimuth+=deltaAngle(azimuth,heading)*Math.min(1,elapsed*4.5);
   const distance=radius*(follow?1:Math.max(1,1.1/camera.aspect));
   camera.position.set(target.x+distance*Math.sin(azimuth)*Math.cos(elevation),target.y+distance*Math.sin(elevation),target.z+distance*Math.cos(azimuth)*Math.cos(elevation));
   camera.position.y=Math.max(camera.position.y,surface(camera.position.x,camera.position.z)+.7);
   camera.lookAt(target);
   if(cameraMode===1){
-    chassis.updateWorldMatrix(true,false);
-    const lens=chassis.localToWorld(new THREE.Vector3(0,.54,.307));
+    faceRig.updateWorldMatrix(true,false);
+    const lens=faceRig.localToWorld(new THREE.Vector3(0,.54,.307));
     camera.position.copy(lens);
-    camera.lookAt(lens.x+Math.sin(display.yaw)*4,lens.y-display.tilt*.4,lens.z+Math.cos(display.yaw)*4);
+    camera.lookAt(lens.x+Math.sin(cameraSubject.yaw)*4,lens.y-cameraSubject.tilt*.4,lens.z+Math.cos(cameraSubject.yaw)*4);
   }
   renderer.render(scene,camera);
 });
