@@ -328,3 +328,9 @@ Keep Tablet On is a saved browser preference. The toolbar shows the chosen On or
 Main Gonkbot has a permanent camera button. **Create beginner** adds numbered robots with separate session-only controller training. Tap a beginner’s numbered button to delete it and **Go to that one** to follow it. Deleting the watched beginner returns the camera to Main Gonkbot. The beginners share the guide rover, selected drills, and typed, spoken, and automatic questions. The camera’s question panel shows the selected robot’s answer. The shared GitHub checkpoint and existing device keys still belong to Main Gonkbot.
 
 The simulator is still `gonk/simulator/index.html`. The headless trainer retains the previous simulation rules, controller weights, candidate count, and saved mission as input to the next batch. The save watcher can continue to publish local simulator HTML edits from a synchronized, authenticated checkout.
+
+### Wet terrain and contextual questions — December 12, 2026
+
+The GONK creek now has animated water, darker wet bridge planks and muddy banks. Traction is sampled per wheel. Water reduces steering and acceleration grip, while mud applies additional drag and can pull a wheel off line. The HUD shows each wheel’s surface and ground speed. Questions about the yard, depth camera, balance, servos and wet terrain supplement V14’s original answers.
+
+The map revision is `woodland-wet-v1`. It uses the same yard dimensions, waypoints and save keys as `woodland-v1`. Old poses resume at the same coordinates and waypoint, and scores are reevaluated using the saved controller and candidate count. Both the browser worker and headless trainer include two short wet-ground trials. Source remains `gonk/simulator/index.html`.

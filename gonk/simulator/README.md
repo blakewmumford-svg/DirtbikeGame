@@ -13,3 +13,7 @@ GitHub Actions trains the simulated controller every 30 minutes and publishes it
 The woodland loop extends the course beyond the original yard. Training now rewards progress into the woodland as well as following, balance, and obstacle avoidance. When the course changes, the trainer keeps the saved controller and candidate count and measures it against the new terrain.
 
 **Create beginner** adds a numbered robot with the original controller settings. Each beginner trains independently during the current session. Use **Go to that one** to watch a beginner, or tap its numbered name to delete it. Tap **Main Gonkbot** to return to the permanent main robot. The guide rover, practice activities, and typed, spoken, and automatic questions are shared by the group. GitHub and device saves continue to track Main Gonkbot.
+
+Both creek crossings have slick planks, muddy banks, and shallow water. Each wheel samples its own contact surface. Water reduces steering grip, while mud increases drag and can still make the tires slip. Watch the terrain badge or open the readouts for each wheel’s surface and the robot’s ground speed. The trainer includes short wet-ground trials alongside its normal yard trials.
+
+Try asking Gonkbot what’s under its wheels, why wet ground is slippery, how it balances, or what its depth camera sees ahead. These answers use the simulator’s state and built-in knowledge and work alongside the original V14 answers.
