@@ -21,3 +21,5 @@ Try asking Gonkbot what’s under its wheels, why wet ground is slippery, how it
 The far end of the woodland loop has a snowy ridge with patches of bare ice. Snow adds rolling resistance and holds twin tread prints from the robots’ wheels. Ice has less traction and leaves no print. Beginner labels follow the current roster, so creating a robot with four beginners remaining gives it number five. Each robot keeps its own training as the labels change.
 
 **Phone camera** uses the lens in the upper-right corner of Gonkbot’s screen. The simulated depth scan shares that lens position and follows the robot’s tilt. The outside views remain available for watching the robot and the course.
+
+Boulder contacts and phone depth readings use the visible faceted rock shapes. **Show hitboxes** draws those same shapes so you can see the clearance around the rocks.

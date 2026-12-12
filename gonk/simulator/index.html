@@ -62,8 +62,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-phone-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1'];
+const mapRevision='woodland-rocks-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1'];
 const phoneLens={x:.235,y:.478,z:.299};
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
@@ -260,7 +260,10 @@ function stepHook(s,dt){
     obstacle=Math.min(obstacle,hookHit(hook,next,wall.x,s.socketHeight+wall.y,socketZ,wall.w,wall.h,.13));
   }
   for(const block of localSolids(s,hook.x,hook.z,.65,false)){
-    obstacle=Math.min(obstacle,hookHit(hook,next,block.x,block.y,block.z,block.hx*2,block.hy*2,block.hz*2));
+    const hit=block.hull
+      ?rockRayDepth(hook,next.x-hook.x,next.y-hook.y,next.z-hook.z,block.hull,1,hookRadius)
+      :hookHit(hook,next,block.x,block.y,block.z,block.hx*2,block.hy*2,block.hz*2);
+    obstacle=Math.min(obstacle,hit);
   }
   const groundImpact=next.y<=surface(next.x,next.z)+hookRadius
     ?clamp((hook.y-surface(hook.x,hook.z)-hookRadius)/Math.max(.00001,hook.y-next.y),0,1):Infinity;
@@ -555,6 +558,48 @@ function robotShapes(s,x,z,yaw,tilt,crouch,root=0,lift=0){
   }
   return parts;
 }
+function overlapsRock(part,hull){
+  const {vertices,planes,edges}=hull;
+  const {axes,half}=part;
+  function separated(x,y,z){
+    if(Math.abs(x)+Math.abs(y)+Math.abs(z)<1e-8)return false;
+    const center=part.x*x+part.y*y+part.z*z;
+    const radius=half[0]*Math.abs(axes[0][0]*x+axes[0][1]*y+axes[0][2]*z)
+      +half[1]*Math.abs(axes[1][0]*x+axes[1][1]*y+axes[1][2]*z)
+      +half[2]*Math.abs(axes[2][0]*x+axes[2][1]*y+axes[2][2]*z);
+    let low=Infinity,high=-Infinity;
+    for(const v of vertices){
+      const p=v[0]*x+v[1]*y+v[2]*z;
+      low=Math.min(low,p);high=Math.max(high,p);
+    }
+    return low>=center+radius||high<=center-radius;
+  }
+  for(const [x,y,z] of planes)if(separated(x,y,z))return false;
+  for(const [x,y,z] of axes){
+    if(separated(x,y,z))return false;
+    for(const [a,b,c] of edges)if(separated(y*c-z*b,z*a-x*c,x*b-y*a))return false;
+  }
+  return true;
+}
+
+// Clip one ray or swept hook against the same planes used for contact.
+function rockRayDepth(from,dx,dy,dz,hull,limit=Infinity,padding=0){
+  let enter=0,exit=limit;
+  for(const [x,y,z,offset] of hull.planes){
+    const distance=offset+padding-(x*from.x+y*from.y+z*from.z);
+    const speed=x*dx+y*dy+z*dz;
+    if(Math.abs(speed)<1e-9){
+      if(distance<0)return Infinity;
+      continue;
+    }
+    const time=distance/speed;
+    if(speed<0)enter=Math.max(enter,time);
+    else exit=Math.min(exit,time);
+    if(enter>exit)return Infinity;
+  }
+  return enter;
+}
+
 function overlaps(part,box){
   const d=[part.x-box.x,part.y-box.y,part.z-box.z],e=[box.hx,box.hy,box.hz];
   const a=part.axes,h=part.half;
@@ -562,6 +607,7 @@ function overlaps(part,box){
   for(let i=0;i<3;i++){
     if(Math.abs(d[i])>=e[i]+h[0]*Math.abs(a[0][i])+h[1]*Math.abs(a[1][i])+h[2]*Math.abs(a[2][i])-.0001)return false;
   }
+  if(box.hull)return overlapsRock(part,box.hull);
   for(let j=0;j<3;j++){
     const [u,v,w]=a[j];
     if(Math.abs(d[0]*u+d[1]*v+d[2]*w)>=h[j]+e[0]*Math.abs(u)+e[1]*Math.abs(v)+e[2]*Math.abs(w)-.0001)return false;
@@ -698,7 +744,8 @@ function cameraRayDepth(lens,ix,iy,iz,box){
   const az=(box.minZ-lens.z)*iz,bz=(box.maxZ-lens.z)*iz;
   const enter=Math.max(0,Math.min(ax,bx),Math.min(ay,by),Math.min(az,bz));
   const exit=Math.min(Math.max(ax,bx),Math.max(ay,by),Math.max(az,bz));
-  return enter<=exit?enter:Infinity;
+  if(enter>exit)return Infinity;
+  return box.hull?rockRayDepth(lens,1/ix,1/iy,1/iz,box.hull,exit):enter;
 }
 
 function readCamera(s){
@@ -1174,8 +1221,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-phone-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1'];
+const mapRevision='woodland-rocks-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1441,6 +1488,7 @@ for(const [x,z,h,w] of [[-18,24,3.7,1],[-19,30,4.2,1],[-17.4,35,3.8,.9],[-18,43,
 function boulder(x,z,r){
   const mesh=shape(new THREE.IcosahedronGeometry(r,1),mat(winterTread(x,z).snow>.45?0xbcc9ca:0x817e72,.94),scene,x,surface(x,z)+r*.35,z);
   mesh.scale.set(1.13,.74,.93);mesh.rotation.y=(x+z)*.31;
+  mesh.userData.rockCollider=true;
 }
 for(const b of [[-15,27,1],[-6,26,1.3],[-16,37,.63],[-7,36,1.06],[-8.3,44,1.1],[-1,48,1.03],[2,45,.67],[9,48,1.08],[14,44,1.17],[10,33,.76],[4,31,.98]])boulder(...b);
 // A terrain-following snow layer shares its footprint with the tire model.
@@ -1623,7 +1671,10 @@ function stepHook(s,dt){
     obstacle=Math.min(obstacle,hookHit(hook,next,wall.x,s.socketHeight+wall.y,socketZ,wall.w,wall.h,.13));
   }
   for(const block of localSolids(s,hook.x,hook.z,.65,false)){
-    obstacle=Math.min(obstacle,hookHit(hook,next,block.x,block.y,block.z,block.hx*2,block.hy*2,block.hz*2));
+    const hit=block.hull
+      ?rockRayDepth(hook,next.x-hook.x,next.y-hook.y,next.z-hook.z,block.hull,1,hookRadius)
+      :hookHit(hook,next,block.x,block.y,block.z,block.hx*2,block.hy*2,block.hz*2);
+    obstacle=Math.min(obstacle,hit);
   }
   const groundImpact=next.y<=surface(next.x,next.z)+hookRadius
     ?clamp((hook.y-surface(hook.x,hook.z)-hookRadius)/Math.max(.00001,hook.y-next.y),0,1):Infinity;
@@ -1875,6 +1926,39 @@ function addWorldBox(b){
     }
   }
 }
+function buildRockHull(mesh){
+  const geometry=mesh.geometry, positions=geometry.getAttribute('position'), index=geometry.index;
+  const vertex=new THREE.Vector3(), vertices=[], vertexIds=new Map(), triangles=[];
+  for(let i=0;i<(index?.count??positions.count);i++){
+    vertex.fromBufferAttribute(positions,index?index.getX(i):i).applyMatrix4(mesh.matrixWorld);
+    const coordinates=vertex.toArray();
+    const key=coordinates.map(value=>Math.round(value*1000000)).join(',');
+    if(!vertexIds.has(key)){
+      vertexIds.set(key,vertices.length);
+      vertices.push(coordinates);
+    }
+    triangles.push(vertexIds.get(key));
+  }
+  const planes=[], edges=[], edgeIds=new Set();
+  const a=new THREE.Vector3(), b=new THREE.Vector3(), normal=new THREE.Vector3();
+  for(let i=0;i<triangles.length;i+=3){
+    const [ia,ib,ic]=triangles.slice(i,i+3);
+    const point=vertices[ia];
+    a.fromArray(vertices[ib]).sub(vertex.fromArray(point));
+    b.fromArray(vertices[ic]).sub(vertex);
+    normal.crossVectors(a,b).normalize();
+    planes.push([...normal.toArray(),normal.dot(vertex)]);
+    for(const [first,second] of [[ia,ib],[ib,ic],[ic,ia]]){
+      const key=Math.min(first,second)+':'+Math.max(first,second);
+      if(edgeIds.has(key))continue;
+      edgeIds.add(key);
+      edges.push(a.fromArray(vertices[first]).sub(b.fromArray(vertices[second])).normalize().toArray());
+    }
+  }
+  return {vertices,planes,edges};
+}
+
+const rockDebugMeshes=new Map();
 const extent=new THREE.Box3(), center=new THREE.Vector3(), half=new THREE.Vector3();
 scene.updateMatrixWorld(true);
 scene.traverse(mesh=>{
@@ -1889,6 +1973,10 @@ scene.traverse(mesh=>{
   if(extent.max.y<=.021||Math.min(half.x,half.y,half.z)<.004)return;
   const obstacle=bounds(center.x,center.y,center.z,half.x,half.y,half.z);
   obstacle.lowBeam=mesh.userData.lowBeam;
+  if(mesh.userData.rockCollider){
+    obstacle.hull=buildRockHull(mesh);
+    rockDebugMeshes.set(obstacle.id,mesh);
+  }
   addWorldBox(obstacle);
 });
 for(const [x,z,hx,hz] of [[-21.2,26,.2,33],[21.2,26,.2,33],[0,59,21.5,.15],[0,-6.53,21.5,.15]]){
@@ -1980,6 +2068,48 @@ function robotShapes(s,x,z,yaw,tilt,crouch,root=0,lift=0){
   }
   return parts;
 }
+function overlapsRock(part,hull){
+  const {vertices,planes,edges}=hull;
+  const {axes,half}=part;
+  function separated(x,y,z){
+    if(Math.abs(x)+Math.abs(y)+Math.abs(z)<1e-8)return false;
+    const center=part.x*x+part.y*y+part.z*z;
+    const radius=half[0]*Math.abs(axes[0][0]*x+axes[0][1]*y+axes[0][2]*z)
+      +half[1]*Math.abs(axes[1][0]*x+axes[1][1]*y+axes[1][2]*z)
+      +half[2]*Math.abs(axes[2][0]*x+axes[2][1]*y+axes[2][2]*z);
+    let low=Infinity,high=-Infinity;
+    for(const v of vertices){
+      const p=v[0]*x+v[1]*y+v[2]*z;
+      low=Math.min(low,p);high=Math.max(high,p);
+    }
+    return low>=center+radius||high<=center-radius;
+  }
+  for(const [x,y,z] of planes)if(separated(x,y,z))return false;
+  for(const [x,y,z] of axes){
+    if(separated(x,y,z))return false;
+    for(const [a,b,c] of edges)if(separated(y*c-z*b,z*a-x*c,x*b-y*a))return false;
+  }
+  return true;
+}
+
+// Clip one ray or swept hook against the same planes used for contact.
+function rockRayDepth(from,dx,dy,dz,hull,limit=Infinity,padding=0){
+  let enter=0,exit=limit;
+  for(const [x,y,z,offset] of hull.planes){
+    const distance=offset+padding-(x*from.x+y*from.y+z*from.z);
+    const speed=x*dx+y*dy+z*dz;
+    if(Math.abs(speed)<1e-9){
+      if(distance<0)return Infinity;
+      continue;
+    }
+    const time=distance/speed;
+    if(speed<0)enter=Math.max(enter,time);
+    else exit=Math.min(exit,time);
+    if(enter>exit)return Infinity;
+  }
+  return enter;
+}
+
 function overlaps(part,box){
   const d=[part.x-box.x,part.y-box.y,part.z-box.z],e=[box.hx,box.hy,box.hz];
   const a=part.axes,h=part.half;
@@ -1987,6 +2117,7 @@ function overlaps(part,box){
   for(let i=0;i<3;i++){
     if(Math.abs(d[i])>=e[i]+h[0]*Math.abs(a[0][i])+h[1]*Math.abs(a[1][i])+h[2]*Math.abs(a[2][i])-.0001)return false;
   }
+  if(box.hull)return overlapsRock(part,box.hull);
   for(let j=0;j<3;j++){
     const [u,v,w]=a[j];
     if(Math.abs(d[0]*u+d[1]*v+d[2]*w)>=h[j]+e[0]*Math.abs(u)+e[1]*Math.abs(v)+e[2]*Math.abs(w)-.0001)return false;
@@ -2105,7 +2236,15 @@ function drawBounds(mesh,b){
   mesh.position.set(b.x,b.y,b.z);
   mesh.scale.set(b.hx*2,b.hy*2,b.hz*2);
 }
-for(const collider of staticSolids)drawBounds(debugBox(debugMaterial),collider);
+for(const collider of staticSolids){
+  const rock=rockDebugMeshes.get(collider.id);
+  if(rock){
+    const overlay=new THREE.Mesh(rock.geometry,debugMaterial);
+    overlay.matrix.copy(rock.matrixWorld);
+    overlay.matrixAutoUpdate=false;
+    hitboxView.add(overlay);
+  }else drawBounds(debugBox(debugMaterial),collider);
+}
 const playerDebug=Array.from({length:20},()=>debugBox(bodyDebugMaterial));
 const liveDebug=Array.from({length:16},()=>debugBox(debugMaterial));
 const gravelDebug=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),debugMaterial,100);
@@ -2170,7 +2309,8 @@ function cameraRayDepth(lens,ix,iy,iz,box){
   const az=(box.minZ-lens.z)*iz,bz=(box.maxZ-lens.z)*iz;
   const enter=Math.max(0,Math.min(ax,bx),Math.min(ay,by),Math.min(az,bz));
   const exit=Math.min(Math.max(ax,bx),Math.max(ay,by),Math.max(az,bz));
-  return enter<=exit?enter:Infinity;
+  if(enter>exit)return Infinity;
+  return box.hull?rockRayDepth(lens,1/ix,1/iy,1/iz,box.hull,exit):enter;
 }
 
 function readCamera(s){

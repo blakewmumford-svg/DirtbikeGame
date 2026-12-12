@@ -346,3 +346,7 @@ Beginner display numbers now stay consecutive after deletion. Internal IDs remai
 Removed the Woodland Loop and Snowy Ridge signs from the continuous yard. The phone camera has one upper-right lens shared by the first-person view and the depth scan. The scan only receives returns inside its field of view, with the closest solid blocking objects farther behind it. The low gate uses camera clearance measurements. Follow and Yard cameras remain observer views for Main Gonkbot and beginners.
 
 `woodland-phone-v1` reevaluates the existing saved controller using the new sensor geometry. The winter course, tire prints, beginner numbering, and existing save keys carry forward.
+
+### Boulder contact and depth sensing — December 12, 2026
+
+The outline of each boulder now determines collision for the body and wheels, the grapple sweep, and corner-phone-camera depth. Bounding boxes only narrow the initial search. The existing hitbox overlay draws the boulder mesh. Browser, worker, and hosted trainer share the same convex geometry. `woodland-rocks-v1` carries forward the controller, candidate count, and position before rescoring.
