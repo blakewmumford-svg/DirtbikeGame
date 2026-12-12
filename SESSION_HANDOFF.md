@@ -334,3 +334,9 @@ The simulator is still `gonk/simulator/index.html`. The headless trainer retains
 The GONK creek now has animated water, darker wet bridge planks and muddy banks. Traction is sampled per wheel. Water reduces steering and acceleration grip, while mud applies additional drag and can pull a wheel off line. The HUD shows each wheel’s surface and ground speed. Questions about the yard, depth camera, balance, servos and wet terrain supplement V14’s original answers.
 
 The map revision is `woodland-wet-v1`. It uses the same yard dimensions, waypoints and save keys as `woodland-v1`. Old poses resume at the same coordinates and waypoint, and scores are reevaluated using the saved controller and candidate count. Both the browser worker and headless trainer include two short wet-ground trials. Source remains `gonk/simulator/index.html`.
+
+### Snowy ridge and beginner numbering — December 12, 2026
+
+The far woodland loop now has snow and ice with separate grip and rolling resistance. The browser draws a bounded pool of individual tire prints on snow, including prints from beginners. A short ridge trial joins the existing wet-ground and yard trials. `woodland-winter-v1` carries forward the existing controller, candidate count, and saved coordinates and waypoint, then evaluates the controller on the updated course.
+
+Beginner display numbers now stay consecutive after deletion. Internal IDs remain unique so the camera, questions, and asynchronous training stay with the original robot as its number changes. Main Gonkbot’s controller and position are independent of the beginner roster.

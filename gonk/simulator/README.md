@@ -17,3 +17,5 @@ The woodland loop extends the course beyond the original yard. Training now rewa
 Both creek crossings have slick planks, muddy banks, and shallow water. Each wheel samples its own contact surface. Water reduces steering grip, while mud increases drag and can still make the tires slip. Watch the terrain badge or open the readouts for each wheel’s surface and the robot’s ground speed. The trainer includes short wet-ground trials alongside its normal yard trials.
 
 Try asking Gonkbot what’s under its wheels, why wet ground is slippery, how it balances, or what its depth camera sees ahead. These answers use the simulator’s state and built-in knowledge and work alongside the original V14 answers.
+
+The far end of the woodland loop has a snowy ridge with patches of bare ice. Snow adds rolling resistance and holds twin tread prints from the robots’ wheels. Ice has less traction and leaves no print. Beginner labels follow the current roster, so creating a robot with four beginners remaining gives it number five. Each robot keeps its own training as the labels change.

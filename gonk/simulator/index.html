@@ -62,7 +62,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-wet-v1';
+const mapRevision='woodland-winter-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -74,7 +75,23 @@ const surface=(x,z)=>{
 const loose=(x,z)=>smooth(6.1,8,z)*(1-.62*smooth(23,28,z)+.38*smooth(33,35,z)*(1-smooth(35,38,z))+.34*smooth(47,50,z));
 const creekLevel=-.20, creekCenter=39, creekHalfWidth=1.50;
 const crossingCenters=[-12.2,10.1];
-const dryTread=Object.freeze({water:0,mud:0,planks:0,loss:0});
+const winterStart=45, winterEnd=58;
+const icePatches=[[-7.7,50.25,2.35,1.35],[4.45,50.0,2.50,1.22],[-15.1,52.0,1.4,1.95]];
+const dryTread=Object.freeze({water:0,mud:0,planks:0,snow:0,ice:0,loss:0});
+function winterTread(x,z){
+  if(z<=winterStart||z>=winterEnd)return dryTread;
+  const edge=Math.sin(x*.48)*.66+Math.sin(x*1.42)*.19;
+  const cover=smooth(45.8+edge,47.65+edge,z)*(1-smooth(55.3,58,z));
+  if(!cover)return dryTread;
+  let ice=0;
+  for(const [cx,cz,width,length] of icePatches){
+    const distance=((x-cx)/width)**2+((z-cz)/length)**2;
+    ice=Math.max(ice,1-smooth(.48,1.12,distance+.11*Math.sin(x*5+z*2)));
+  }
+  ice*=cover;
+  const snow=cover*(1-ice);
+  return {water:0,mud:0,planks:0,snow,ice,loss:.21*snow+.61*ice};
+}
 function wetTread(x,z){
   const bankDistance=Math.abs(z-creekCenter);
   if(bankDistance>3.05)return dryTread;
@@ -84,11 +101,12 @@ function wetTread(x,z){
   const planks=bridge*damp;
   const water=(1-smooth(1.18,creekHalfWidth,bankDistance))*(1-smooth(creekLevel-.085,creekLevel+.025,surface(x,z)))*(1-bridge);
   const mud=damp*(1-water)*(1-bridge)*(.85+.15*Math.sin(x*1.7+z*.9));
-  return {water,mud,planks,loss:.54*water+.35*mud+.25*planks};
+  return {water,mud,planks,snow:0,ice:0,loss:.54*water+.35*mud+.25*planks};
 }
 function wheelTread(s){
   const dx=Math.cos(s.yaw)*.441,dz=-Math.sin(s.yaw)*.441;
-  return [wetTread(s.x-dx,s.z-dz),wetTread(s.x+dx,s.z+dz)];
+  const tread=s.z>winterStart-.45?winterTread:wetTread;
+  return [tread(s.x-dx,s.z-dz),tread(s.x+dx,s.z+dz)];
 }
 
 const leftWheelX=-.441, rightWheelX=.441;
@@ -179,9 +197,10 @@ const soloWaypoints=[
 ];
 const storeKey='gonk.crawler.training.1';
 const evaluationTrials=[
-  {seed:106,weight:.30},{seed:383,weight:.30},{seed:887,weight:.30},
-  {seed:619,weight:.05,wetStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
-  {seed:727,weight:.05,wetStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}}
+  {seed:106,weight:.28},{seed:383,weight:.28},{seed:887,weight:.28},
+  {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
+  {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
+  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 
@@ -300,6 +319,8 @@ function v14Respond(question,affinity=0){
 }
 
 function treadName(tread,fallback){
+  if(tread.ice>.27)return 'ice';
+  if(tread.snow>.24)return 'snow';
   if(tread.water>.23)return 'shallow water';
   if(tread.mud>.21)return 'mud';
   if(tread.planks>.23)return 'wet wood';
@@ -324,6 +345,9 @@ function workshopAnswer(s){
     return 'I’m moving at about '+Math.abs(s.groundSpeed??0).toFixed(1)+' metres per second.';
   }
   if(/\b(why|how|does|do|will|is|can)\b/.test(text)){
+    if(/\b(snow|ice|icy)\b/.test(text)&&/\b(slippery|slip|grip|traction|drive|cross|feel|slow|affect|tracks|prints|stop)\b/.test(text)){
+      return 'Snow compresses under my tires and leaves tread marks. Bare ice gives me less grip, so I turn and brake more gently.';
+    }
     if(/\b(waterproof|waterproofing)\b/.test(text))return 'A real robot needs sealed parts and a waterproof enclosure. I’m practicing in simulated shallow water.';
     if(/\bmud(dy)?\b/.test(text)&&/\b(wet|mud|slip|traction|grip|sticky|stick|drive|slow|affect|happen)\b/.test(text)){
       return 'Mud drags on my tires and makes them lose grip. I use gentler power because spinning the wheels can make me slide.';
@@ -712,7 +736,8 @@ function tick(s,weights,dt){
   }
   const dx=goalX-s.x,dz=goalZ-s.z,range=Math.hypot(dx,dz);
   const angle=deltaAngle(s.yaw,Math.atan2(dx,dz));
-  const gravel=loose(s.x,s.z);
+  const winterCover=winterTread(s.x,s.z);
+  const gravel=loose(s.x,s.z)*(1-.25*(winterCover.ice+winterCover.snow));
   if(s.time>=s.nextSample){
     s.nextSample=s.time+.12+s.random()*.08;
     s.dropout=s.random()<(.06+.16*gravel);
@@ -769,7 +794,8 @@ function tick(s,weights,dt){
   s.gyro+=(s.pitchRate+s.imuBias+(s.random()-.5)*(.18+.42*gravel)-s.gyro)*.44;
   const gravityEstimate=s.tilt+slope*.13+(s.random()-.5)*(.041+.10*gravel);
   s.imuPitch=(s.imuPitch+s.gyro*dt)*.92+gravityEstimate*.08;
-  const [leftTread,rightTread]=Math.abs(s.z-creekCenter)<3.50?wheelTread(s):[dryTread,dryTread];
+  const nearVariableTraction=Math.abs(s.z-creekCenter)<3.50||(s.z>winterStart-.45&&s.z<winterEnd+.45);
+  const [leftTread,rightTread]=nearVariableTraction?wheelTread(s):[dryTread,dryTread];
   const wetLoss=(leftTread.loss+rightTread.loss)*.5;
   const wasWet=s.wetLoss>0;
   s.wetLoss=wetLoss;
@@ -778,9 +804,11 @@ function tick(s,weights,dt){
   // Spinning a tire on slick ground produces less thrust. Mud adds drag as
   // well, even while the tire is turning slowly.
   const dryGrip=1-gravel*(1-s.grip)-gravel*(.10+.30*Math.sin(s.time*1.75+s.bias)**4);
-  const grip=dryGrip*(1-wetLoss);
+  const packedSnow=(leftTread.snow+rightTread.snow)*.5;
+  const ice=(leftTread.ice+rightTread.ice)*.5;
+  const grip=(dryGrip+(1-dryGrip)*clamp(packedSnow+ice,0,1))*(1-wetLoss);
   const previousSpeed=(wetLoss>0||wasWet)?(s.groundSpeed??s.motor*grip):s.motor*dryGrip;
-  if(!s.drill&&wetLoss>0)drive*=1-.36*wetLoss-.24*s.mudContact;
+  if(!s.drill&&wetLoss>0)drive*=1-.36*wetLoss-.24*s.mudContact-.24*ice;
   const targetPitch=clamp((drive-s.motor)*.095,-.12,.12);
   const attention=responding?.78:1;
   const correction=s.drill
@@ -809,8 +837,8 @@ function tick(s,weights,dt){
       }else s.fallClock=.15;
     }
   }else{
-    const limit=(4.6-3.1*wetLoss)*dt;
-    const rollingSpeed=s.motor*grip/(1+.55*s.mudContact+.14*s.waterContact);
+    const limit=(4.6-3.1*wetLoss-.65*ice)*dt;
+    const rollingSpeed=s.motor*grip/(1+.55*s.mudContact+.14*s.waterContact+.23*packedSnow);
     const speed=(wetLoss>0||wasWet)
       ? (previousSpeed+clamp(rollingSpeed-previousSpeed,-limit,limit))/(1+dt*(1.30*s.mudContact+.42*s.waterContact))
       : rollingSpeed;
@@ -818,7 +846,8 @@ function tick(s,weights,dt){
     s.right=s.motor-.44*steering;
     const gripDifference=leftTread.loss-rightTread.loss;
     const newYaw=s.yaw+dt*(steering*grip*(1-.60*wetLoss)+speed*(gravel*s.bias+.36*gripDifference));
-    const sideways=clamp((contact.left-contact.right)*wetLoss*.94,-.20,.20);
+    const driftLimit=.20+.06*ice;
+    const sideways=clamp((contact.left-contact.right)*wetLoss*(.94+.58*ice),-driftLimit,driftLimit);
     const x=s.x+(Math.sin(newYaw)*speed+Math.cos(newYaw)*sideways)*dt;
     const z=s.z+(Math.cos(newYaw)*speed-Math.sin(newYaw)*sideways)*dt;
     const nextSupport=wheelGround(x,z,newYaw);
@@ -867,10 +896,10 @@ function tick(s,weights,dt){
 function trialScore(s){
   return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
-function startEvaluation({seed,wetStart}){
+function startEvaluation({seed,terrainStart}){
   const state=setup(seed,seed%2===0);
-  if(wetStart)Object.assign(state,wetStart,{tilt:0,crouch:.35,drill:false});
-  return {state,duration:wetStart?18:trialLength};
+  if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
+  return {state,duration:terrainStart?18:trialLength};
 }
 function scoreTrial(weights,trial){
   const {state,duration}=startEvaluation(trial);
@@ -974,13 +1003,14 @@ function axle(parent,material,x,y,z,r,w){
   const mesh=shape(new THREE.CylinderGeometry(r,r,w,32),material,parent,x,y,z);
   mesh.rotation.z=Math.PI/2;return mesh;
 }
+function paintSign(ctx,width,height,caption,ink,background){
+  ctx.fillStyle=background;ctx.fillRect(0,0,width,height);ctx.strokeStyle=ink;
+  ctx.lineWidth=4;ctx.strokeRect(9,9,width-18,height-18);
+  ctx.fillStyle=ink;ctx.font='bold 69px monospace';ctx.textAlign='center';
+  ctx.textBaseline='middle';ctx.fillText(caption,width/2,height/2,width-48);
+}
 function sign(parent,caption,x,y,z,w,h,ink='#e5d9b6',background='#252d26'){
-  const map=texture(600,140,(ctx,W,H)=>{
-    ctx.fillStyle=background;ctx.fillRect(0,0,W,H);ctx.strokeStyle=ink;
-    ctx.lineWidth=4;ctx.strokeRect(9,9,W-18,H-18);
-    ctx.fillStyle=ink;ctx.font='bold 69px monospace';ctx.textAlign='center';
-    ctx.textBaseline='middle';ctx.fillText(caption,W/2,H/2,W-48);
-  });
+  const map=texture(600,140,(ctx,width,height)=>paintSign(ctx,width,height,caption,ink,background));
   return shape(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map,roughness:.65}),parent,x,y,z);
 }
 box(scene,new THREE.MeshStandardMaterial({map:concrete,roughness:.92}),0,-.10,0,16,.20,13);
@@ -1105,7 +1135,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-wet-v1';
+const mapRevision='woodland-winter-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1117,7 +1148,23 @@ const surface=(x,z)=>{
 const loose=(x,z)=>smooth(6.1,8,z)*(1-.62*smooth(23,28,z)+.38*smooth(33,35,z)*(1-smooth(35,38,z))+.34*smooth(47,50,z));
 const creekLevel=-.20, creekCenter=39, creekHalfWidth=1.50;
 const crossingCenters=[-12.2,10.1];
-const dryTread=Object.freeze({water:0,mud:0,planks:0,loss:0});
+const winterStart=45, winterEnd=58;
+const icePatches=[[-7.7,50.25,2.35,1.35],[4.45,50.0,2.50,1.22],[-15.1,52.0,1.4,1.95]];
+const dryTread=Object.freeze({water:0,mud:0,planks:0,snow:0,ice:0,loss:0});
+function winterTread(x,z){
+  if(z<=winterStart||z>=winterEnd)return dryTread;
+  const edge=Math.sin(x*.48)*.66+Math.sin(x*1.42)*.19;
+  const cover=smooth(45.8+edge,47.65+edge,z)*(1-smooth(55.3,58,z));
+  if(!cover)return dryTread;
+  let ice=0;
+  for(const [cx,cz,width,length] of icePatches){
+    const distance=((x-cx)/width)**2+((z-cz)/length)**2;
+    ice=Math.max(ice,1-smooth(.48,1.12,distance+.11*Math.sin(x*5+z*2)));
+  }
+  ice*=cover;
+  const snow=cover*(1-ice);
+  return {water:0,mud:0,planks:0,snow,ice,loss:.21*snow+.61*ice};
+}
 function wetTread(x,z){
   const bankDistance=Math.abs(z-creekCenter);
   if(bankDistance>3.05)return dryTread;
@@ -1127,11 +1174,12 @@ function wetTread(x,z){
   const planks=bridge*damp;
   const water=(1-smooth(1.18,creekHalfWidth,bankDistance))*(1-smooth(creekLevel-.085,creekLevel+.025,surface(x,z)))*(1-bridge);
   const mud=damp*(1-water)*(1-bridge)*(.85+.15*Math.sin(x*1.7+z*.9));
-  return {water,mud,planks,loss:.54*water+.35*mud+.25*planks};
+  return {water,mud,planks,snow:0,ice:0,loss:.54*water+.35*mud+.25*planks};
 }
 function wheelTread(s){
   const dx=Math.cos(s.yaw)*.441,dz=-Math.sin(s.yaw)*.441;
-  return [wetTread(s.x-dx,s.z-dz),wetTread(s.x+dx,s.z+dz)];
+  const tread=s.z>winterStart-.45?winterTread:wetTread;
+  return [tread(s.x-dx,s.z-dz),tread(s.x+dx,s.z+dz)];
 }
 
 const leftWheelX=-.441, rightWheelX=.441;
@@ -1293,18 +1341,22 @@ function trailSurface(){
   const positions=[],indices=[],uv=[],tints=[];
   const tint=new THREE.Color();
   gravelRoad.vertexColors=true;
-  for(let i=0;i<=112;i++){
-    const z=25.2+i*.30;
+  const widthSegments=16, rowSize=widthSegments+1;
+  for(let row=0;row<=112;row++){
+    const z=25.2+row*.30;
     const meadow=(z-25.2)/33.6;
     const center=-6.2-5.3*Math.sin(meadow*Math.PI/.93);
-    for(const side of [-1,1]){
-      const x=center+side*2.05;
-      positions.push(x,surface(x,z)+.012,z);uv.push(side===1?1:0,i/9);
+    for(let column=0;column<=widthSegments;column++){
+      const u=column/widthSegments,x=center+(u-.5)*4.10;
+      positions.push(x,surface(x,z)+.012,z);uv.push(u,row/9);
       const tread=wetTread(x,z);
       tint.setRGB(1,1,1).lerp(muddyGround,tread.mud*.68).lerp(wetStone,tread.water*.52);
       tints.push(tint.r,tint.g,tint.b);
+      if(row&&column){
+        const index=row*rowSize+column, previous=index-rowSize;
+        indices.push(previous-1,index-1,previous,previous,index-1,index);
+      }
     }
-    if(i){const a=i*2;indices.push(a-2,a,a-1,a-1,a,a+1)}
   }
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
@@ -1329,22 +1381,56 @@ for(let i=0;i<vertices.count;i++){
 }
 yardMaterial.vertexColors=true;
 yardMaterial.needsUpdate=true;
+const snowColor=new THREE.Color(0xe0e9ef), iceColor=new THREE.Color(0x78b4cd);
+const frostLeaves=leaves.map(material=>{
+  const frost=material.clone();
+  frost.color.lerp(new THREE.Color(0x9baeb0),.60);
+  return frost;
+});
 function tree(x,z,height,wide){
   const y=surface(x,z);
   shape(new THREE.CylinderGeometry(.10*wide,.20*wide,height*.68,9),bark,scene,x,y+height*.34,z);
+  const canopy=winterTread(x,z).snow>.40?frostLeaves:leaves;
   const crowns=[[0,.65,.50],[.27,.80,.46],[-.28,.89,.36],[.12,1.02,.34]];
   for(const [dx,dy,scale] of crowns){
-    const mesh=shape(new THREE.IcosahedronGeometry(height*scale,1),leaves[Math.floor((z+dx+60)%3)],scene,x+dx*wide,y+height*dy,z);
+    const mesh=shape(new THREE.IcosahedronGeometry(height*scale,1),canopy[Math.floor((z+dx+60)%3)],scene,x+dx*wide,y+height*dy,z);
     mesh.scale.set(wide*.72,.68,wide*.83);
     mesh.userData.terrainSupport=true;
   }
 }
 for(const [x,z,h,w] of [[-18,24,3.7,1],[-19,30,4.2,1],[-17.4,35,3.8,.9],[-18,43,4.2,1],[-17.5,50,3.4,1],[-14,54,4,1],[-10,55,3.3,1],[-5,56,4.4,1],[-.5,55,3.8,1],[6,54,4.,1],[12,52,4.2,1],[17,47,4.3,1],[18,41,3.6,1],[19,31,3.7,1],[17.5,28,4,.9],[-3,35,2.8,.75],[2,30,3.2,.8],[1,46,3.,.75]])tree(x,z,h,w);
 function boulder(x,z,r){
-  const mesh=shape(new THREE.IcosahedronGeometry(r,1),mat(0x817e72,.94),scene,x,surface(x,z)+r*.35,z);
+  const mesh=shape(new THREE.IcosahedronGeometry(r,1),mat(winterTread(x,z).snow>.45?0xbcc9ca:0x817e72,.94),scene,x,surface(x,z)+r*.35,z);
   mesh.scale.set(1.13,.74,.93);mesh.rotation.y=(x+z)*.31;
 }
 for(const b of [[-15,27,1],[-6,26,1.3],[-16,37,.63],[-7,36,1.06],[-8.3,44,1.1],[-1,48,1.03],[2,45,.67],[9,48,1.08],[14,44,1.17],[10,33,.76],[4,31,.98]])boulder(...b);
+// A terrain-following snow layer shares its footprint with the tire model.
+const snowHeight=.032;
+function laySnow(){
+  const geometry=new THREE.PlaneGeometry(yardWidth,winterEnd-winterStart,192,72);
+  geometry.rotateX(-Math.PI/2);
+  const points=geometry.attributes.position;
+  const colors=[], tint=new THREE.Color();
+  for(let i=0;i<points.count;i++){
+    const x=points.getX(i),z=points.getZ(i)+(winterStart+winterEnd)/2;
+    points.setXYZ(i,x,surface(x,z)+snowHeight,z);
+    const {snow,ice}=winterTread(x,z);
+    const detail=.96+.035*Math.cos(x*11-z*4)+.022*Math.sin(z*21+x*8);
+    tint.copy(snowColor).lerp(iceColor,ice).multiplyScalar(detail);
+    colors.push(tint.r,tint.g,tint.b,clamp(snow+ice,0,1));
+  }
+  geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));
+  geometry.computeVertexNormals();
+  const material=new THREE.MeshStandardMaterial({
+    vertexColors:true,transparent:true,alphaTest:.035,depthWrite:false,roughness:.66
+  });
+  const snow=shape(geometry,material,scene,0,0,0);
+  snow.castShadow=false;
+  snow.renderOrder=1;
+  snow.userData.terrainSupport=true;
+}
+laySnow();
+sign(scene,'SNOWY RIDGE',-13.65,surface(-13.65,47.35)+1.02,47.35,2.1,.35).rotation.y=Math.PI;
 const rippleMap=texture(256,128,(ctx,w,h)=>{
   const image=ctx.createImageData(w,h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -1422,9 +1508,10 @@ const soloWaypoints=[
 ];
 const storeKey='gonk.crawler.training.1';
 const evaluationTrials=[
-  {seed:106,weight:.30},{seed:383,weight:.30},{seed:887,weight:.30},
-  {seed:619,weight:.05,wetStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
-  {seed:727,weight:.05,wetStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}}
+  {seed:106,weight:.28},{seed:383,weight:.28},{seed:887,weight:.28},
+  {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
+  {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
+  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 let training=fresh();
@@ -1577,6 +1664,8 @@ function v14Respond(question,affinity=0){
 }
 
 function treadName(tread,fallback){
+  if(tread.ice>.27)return 'ice';
+  if(tread.snow>.24)return 'snow';
   if(tread.water>.23)return 'shallow water';
   if(tread.mud>.21)return 'mud';
   if(tread.planks>.23)return 'wet wood';
@@ -1601,6 +1690,9 @@ function workshopAnswer(s){
     return 'I’m moving at about '+Math.abs(s.groundSpeed??0).toFixed(1)+' metres per second.';
   }
   if(/\b(why|how|does|do|will|is|can)\b/.test(text)){
+    if(/\b(snow|ice|icy)\b/.test(text)&&/\b(slippery|slip|grip|traction|drive|cross|feel|slow|affect|tracks|prints|stop)\b/.test(text)){
+      return 'Snow compresses under my tires and leaves tread marks. Bare ice gives me less grip, so I turn and brake more gently.';
+    }
     if(/\b(waterproof|waterproofing)\b/.test(text))return 'A real robot needs sealed parts and a waterproof enclosure. I’m practicing in simulated shallow water.';
     if(/\bmud(dy)?\b/.test(text)&&/\b(wet|mud|slip|traction|grip|sticky|stick|drive|slow|affect|happen)\b/.test(text)){
       return 'Mud drags on my tires and makes them lose grip. I use gentler power because spinning the wheels can make me slide.';
@@ -2083,7 +2175,8 @@ function tick(s,weights,dt,sharedGuide){
   }
   const dx=goalX-s.x,dz=goalZ-s.z,range=Math.hypot(dx,dz);
   const angle=deltaAngle(s.yaw,Math.atan2(dx,dz));
-  const gravel=loose(s.x,s.z);
+  const winterCover=winterTread(s.x,s.z);
+  const gravel=loose(s.x,s.z)*(1-.25*(winterCover.ice+winterCover.snow));
   if(s.time>=s.nextSample){
     s.nextSample=s.time+.12+s.random()*.08;
     s.dropout=s.random()<(.06+.16*gravel);
@@ -2140,7 +2233,8 @@ function tick(s,weights,dt,sharedGuide){
   s.gyro+=(s.pitchRate+s.imuBias+(s.random()-.5)*(.18+.42*gravel)-s.gyro)*.44;
   const gravityEstimate=s.tilt+slope*.13+(s.random()-.5)*(.041+.10*gravel);
   s.imuPitch=(s.imuPitch+s.gyro*dt)*.92+gravityEstimate*.08;
-  const [leftTread,rightTread]=Math.abs(s.z-creekCenter)<3.50?wheelTread(s):[dryTread,dryTread];
+  const nearVariableTraction=Math.abs(s.z-creekCenter)<3.50||(s.z>winterStart-.45&&s.z<winterEnd+.45);
+  const [leftTread,rightTread]=nearVariableTraction?wheelTread(s):[dryTread,dryTread];
   const wetLoss=(leftTread.loss+rightTread.loss)*.5;
   const wasWet=s.wetLoss>0;
   s.wetLoss=wetLoss;
@@ -2149,9 +2243,11 @@ function tick(s,weights,dt,sharedGuide){
   // Spinning a tire on slick ground produces less thrust. Mud adds drag as
   // well, even while the tire is turning slowly.
   const dryGrip=1-gravel*(1-s.grip)-gravel*(.10+.30*Math.sin(s.time*1.75+s.bias)**4);
-  const grip=dryGrip*(1-wetLoss);
+  const packedSnow=(leftTread.snow+rightTread.snow)*.5;
+  const ice=(leftTread.ice+rightTread.ice)*.5;
+  const grip=(dryGrip+(1-dryGrip)*clamp(packedSnow+ice,0,1))*(1-wetLoss);
   const previousSpeed=(wetLoss>0||wasWet)?(s.groundSpeed??s.motor*grip):s.motor*dryGrip;
-  if(!s.drill&&wetLoss>0)drive*=1-.36*wetLoss-.24*s.mudContact;
+  if(!s.drill&&wetLoss>0)drive*=1-.36*wetLoss-.24*s.mudContact-.24*ice;
   const targetPitch=clamp((drive-s.motor)*.095,-.12,.12);
   const attention=responding?.78:1;
   const correction=s.drill
@@ -2180,8 +2276,8 @@ function tick(s,weights,dt,sharedGuide){
       }else s.fallClock=.15;
     }
   }else{
-    const limit=(4.6-3.1*wetLoss)*dt;
-    const rollingSpeed=s.motor*grip/(1+.55*s.mudContact+.14*s.waterContact);
+    const limit=(4.6-3.1*wetLoss-.65*ice)*dt;
+    const rollingSpeed=s.motor*grip/(1+.55*s.mudContact+.14*s.waterContact+.23*packedSnow);
     const speed=(wetLoss>0||wasWet)
       ? (previousSpeed+clamp(rollingSpeed-previousSpeed,-limit,limit))/(1+dt*(1.30*s.mudContact+.42*s.waterContact))
       : rollingSpeed;
@@ -2189,7 +2285,8 @@ function tick(s,weights,dt,sharedGuide){
     s.right=s.motor-.44*steering;
     const gripDifference=leftTread.loss-rightTread.loss;
     const newYaw=s.yaw+dt*(steering*grip*(1-.60*wetLoss)+speed*(gravel*s.bias+.36*gripDifference));
-    const sideways=clamp((contact.left-contact.right)*wetLoss*.94,-.20,.20);
+    const driftLimit=.20+.06*ice;
+    const sideways=clamp((contact.left-contact.right)*wetLoss*(.94+.58*ice),-driftLimit,driftLimit);
     const x=s.x+(Math.sin(newYaw)*speed+Math.cos(newYaw)*sideways)*dt;
     const z=s.z+(Math.cos(newYaw)*speed-Math.sin(newYaw)*sideways)*dt;
     const nextSupport=wheelGround(x,z,newYaw);
@@ -2238,10 +2335,10 @@ function tick(s,weights,dt,sharedGuide){
 function trialScore(s){
   return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
-function startEvaluation({seed,wetStart}){
+function startEvaluation({seed,terrainStart}){
   const state=setup(seed,seed%2===0);
-  if(wetStart)Object.assign(state,wetStart,{tilt:0,crouch:.35,drill:false});
-  return {state,duration:wetStart?18:trialLength};
+  if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
+  return {state,duration:terrainStart?18:trialLength};
 }
 function scoreTrial(weights,trial){
   const {state,duration}=startEvaluation(trial);
@@ -2293,7 +2390,7 @@ function restoreMission(saved){
   for(const key of Object.keys(base)){
     if(key!=='random'&&Object.hasOwn(rover,key))base[key]=rover[key];
   }
-  if(saved.map!==mapRevision&&saved.map!=='woodland-v1'){
+  if(saved.map!==mapRevision&&!earlierWoodlandRevisions.includes(saved.map)){
     if(base.waypoint>=12)base.waypoint+=woodlandWaypoints.length;
     if(base.guideReleased){
       const closest=guidePath.reduce((best,p,i)=>{
@@ -2370,8 +2467,8 @@ function updateBot(display=demo,refresh=true){
   el('groundSpeed').textContent=Math.abs(display.groundSpeed??0).toFixed(2)+' m/s';
   const feature=terrainFeatures.find(part=>profile(part,display.z)>0&&Math.abs(display.x)<1.10);
   const gap=Math.hypot(display.x-display.guideX,display.z-display.guideZ);
-  const wetName=['shallow water','mud','wet wood'].find(name=>tread.includes(name));
-  const terrain=wetName?wetName[0].toUpperCase()+wetName.slice(1):
+  const surfaceName=['shallow water','mud','wet wood','ice','snow'].find(name=>tread.includes(name));
+  const terrain=surfaceName?surfaceName[0].toUpperCase()+surfaceName.slice(1):
     feature?.name||(display.z>27?'Woodland trail':drySurface==='gravel'?'Gravel':'Workshop floor');
   el('intent').textContent=display.fallClock>.55?(display.fallImpact?'Resting against obstacle':'Fallen'):display.fallClock>0?'Assisted reset':display.time<display.relocatedUntil?'Moved to clear space':display.time<display.answerUntil?'Answering a question':display.drill?display.grappleState:display.time<display.turnUntil?'Backing away / turning':display.catching?'Accelerating to catch balance':display.image?.front<1.85?'Avoiding a block':display.dropout?'Weak beacon signal':!display.guideReleased?'Solo obstacle practice':gap>3.45?'Catching up':'Following guide';
   el('badge').textContent=(display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
@@ -3001,7 +3098,7 @@ let cloudCheckpoint=null, cloudRequest=false, cloudRefreshAt=0;
 function adoptCloudCheckpoint(){
   if(!cloudCheckpoint||trainingBusy)return;
   const state=cloudCheckpoint.state;
-  const needsEvaluation=state.map==='woodland-v1';
+  const needsEvaluation=earlierWoodlandRevisions.includes(state.map);
   if(state.map!==mapRevision&&!needsEvaluation)return;
   if(needsEvaluation&&state.round<=training.round)return;
   if(!needsEvaluation&&training.score!==null&&state.score<=training.score)return;
@@ -3100,6 +3197,24 @@ function resetBeginners(blocked=false){
     bot.state=state;
   }
 }
+const beginnerInk='#ffe4aa', beginnerSignBackground='#382f23';
+function renumberBeginners(){
+  let number=0;
+  for(const bot of beginners.values()){
+    const name='Beginner Robot '+(++number);
+    if(bot.name===name)continue;
+    bot.name=name;
+    bot.nameLabel.nodeValue=name;
+    bot.remove.setAttribute('aria-label','Delete '+name);
+    bot.remove.title='Delete '+name;
+    bot.watch.setAttribute('aria-label','Go to '+name);
+    const map=bot.nameplate.material.map, canvas=map.image;
+    paintSign(canvas.getContext('2d'),canvas.width,canvas.height,name,beginnerInk,beginnerSignBackground);
+    map.needsUpdate=true;
+  }
+  const watched=beginners.get(watchedBeginner);
+  if(watched)el('questionRobot').textContent=watched.name;
+}
 function addBeginner(){
   const id=beginnerSerial+1, seed=4107+id*77;
   const state=makeBeginnerState(seed);
@@ -3119,8 +3234,8 @@ function addBeginner(){
   for(const mesh of copy)if(mesh.material===pale)mesh.material=shell;
   const copiedChassis=counterpart(chassis);
   copiedChassis.remove(counterpart(mainNameplate));
-  const name='Beginner Robot '+id;
-  const nameplate=sign(copiedChassis,name,0,.15,.251,.36,.074,'#ffe4aa','#382f23');
+  const name='Beginner Robot '+(beginners.size+1);
+  const nameplate=sign(copiedChassis,name,0,.15,.251,.36,.074,beginnerInk,beginnerSignBackground);
   scene.add(rig);
   const card=document.createElement('div');
   card.className='beginner-card';
@@ -3130,7 +3245,8 @@ function addBeginner(){
   const deleteMark=document.createElement('span');
   deleteMark.setAttribute('aria-hidden','true');
   deleteMark.textContent=' ×';
-  remove.append(name,deleteMark);
+  const nameLabel=document.createTextNode(name);
+  remove.append(nameLabel,deleteMark);
   remove.setAttribute('aria-label','Delete '+name);
   remove.title='Delete '+name;
   remove.onclick=()=>removeBeginner(id);
@@ -3145,7 +3261,7 @@ function addBeginner(){
   const bot={
     id,seed,name,state,questions:[],training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
     legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
-    eyes:eyes.map(counterpart),shell,nameplate,card,watch,stats
+    eyes:eyes.map(counterpart),shell,nameplate,card,nameLabel,remove,watch,stats
   };
   beginners.set(id,bot);
   el('beginnerState').textContent=name+' created.';
@@ -3162,6 +3278,7 @@ function removeBeginner(id){
   bot.nameplate.material.map.dispose();
   bot.nameplate.material.dispose();
   bot.card.remove();
+  renumberBeginners();
   el('spawnBeginner').focus({preventScroll:true});
   el('beginnerState').textContent=bot.name+' deleted.';
 }
@@ -3244,6 +3361,67 @@ function requestBeginnerTraining(){
 el('spawnBeginner').onclick=addBeginner;
 el('watchMain').onclick=()=>watchRobot(null);
 
+const treadTexture=texture(64,96,(ctx,w,h)=>{
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='#607a8b50';
+  ctx.fillRect(9,0,w-18,h);
+  ctx.fillStyle='#4a6279a8';
+  for(let row=0;row<5;row++){
+    const y=row*19+2;
+    ctx.save();
+    ctx.translate(w/2,y);
+    ctx.rotate(.35);
+    ctx.fillRect(-25,-2,23,7);
+    ctx.rotate(-.70);
+    ctx.fillRect(2,-2,23,7);
+    ctx.restore();
+  }
+});
+const trackCapacity=1200;
+const trackGeometry=new THREE.PlaneGeometry(.125,.168);
+trackGeometry.rotateX(-Math.PI/2);
+const trackMaterial=new THREE.MeshBasicMaterial({
+  map:treadTexture,transparent:true,alphaTest:.12,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1
+});
+const snowTracks=new THREE.InstancedMesh(trackGeometry,trackMaterial,trackCapacity);
+snowTracks.name='Snow tire tracks';
+snowTracks.count=0;snowTracks.frustumCulled=false;snowTracks.renderOrder=2;
+snowTracks.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(snowTracks);
+let trackCursor=0;
+const trackPose=new THREE.Object3D(), trackNormal=new THREE.Vector3(), trackUp=new THREE.Vector3(0,1,0);
+const trackYaw=new THREE.Quaternion(), lastTracks=new WeakMap();
+function leaveSnowTracks(state){
+  if(state.z<winterStart-.45||state.z>winterEnd+.45||state.fallClock>0){
+    lastTracks.delete(state);
+    return;
+  }
+  let last=lastTracks.get(state);
+  if(!last||last.relocations!==state.relocations){
+    last={relocations:state.relocations,wheels:[null,null]};
+    lastTracks.set(state,last);
+  }
+  const dx=Math.cos(state.yaw)*.441,dz=-Math.sin(state.yaw)*.441;
+  for(const [wheel,side] of [-1,1].entries()){
+    const x=state.x+side*dx,z=state.z+side*dz;
+    const previous=last.wheels[wheel];
+    const distance=previous?Math.hypot(x-previous.x,z-previous.z):Infinity;
+    if(distance<.13)continue;
+    last.wheels[wheel]={x,z};
+    const {snow,ice}=winterTread(x,z);
+    if(!previous||distance>.48||snow<.48||ice>.42)continue;
+    trackNormal.set(surface(x-.08,z)-surface(x+.08,z),.16,surface(x,z-.08)-surface(x,z+.08)).normalize();
+    trackYaw.setFromAxisAngle(trackUp,state.yaw);
+    trackPose.quaternion.setFromUnitVectors(trackUp,trackNormal).multiply(trackYaw);
+    trackPose.position.set(x,surface(x,z)+snowHeight+.008,z);
+    trackPose.updateMatrix();
+    snowTracks.setMatrixAt(trackCursor,trackPose.matrix);
+    trackCursor=(trackCursor+1)%trackCapacity;
+    snowTracks.count=Math.min(snowTracks.count+1,trackCapacity);
+    snowTracks.instanceMatrix.needsUpdate=true;
+  }
+}
+
 let previous=performance.now(),accumulator=0,trainingClock=0,hudClock=0;
 let previousPose=null;
 const desired=new THREE.Vector3();
@@ -3314,9 +3492,11 @@ renderer.setAnimationLoop(now=>{
       previousPose=savePose(demo);
       const soundBefore=yardAudio.active()?yardAudio.snapshot(demo):null;
       tick(demo,activeWeights,fixed);
+      leaveSnowTracks(demo);
       for(const bot of beginners.values()){
         deliverBeginnerQuestion(bot);
         tick(bot.state,bot.training.weights,fixed,demo);
+        leaveSnowTracks(bot.state);
       }
       if(soundBefore)yardAudio.observe(soundBefore,demo);
       accumulator-=fixed;
