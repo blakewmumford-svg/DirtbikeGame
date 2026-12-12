@@ -11,6 +11,7 @@ const git = (...args) => execFileSync('git', args, {
   cwd: repo, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']
 }).trim();
 const fingerprint = html => createHash('sha256').update(html).digest('hex');
+const committedSimulator = () => execFileSync('git', ['show', 'HEAD:' + simulator], { cwd: repo, encoding: 'utf8' });
 
 function fetchPublishedHead() {
   git('fetch', 'origin', destination);
@@ -23,7 +24,7 @@ async function run() {
     throw Error('Start from a checkout at origin/main. The watcher publishes only simulator saves.');
   }
   let expectedHead = publishedHead;
-  let saved = fingerprint(readFileSync(new URL('../' + simulator, import.meta.url), 'utf8'));
+  let saved = fingerprint(committedSimulator());
   let previous = saved;
   let stableSince = Date.now();
   console.log('Watching gonk/simulator/index.html. Press Ctrl+C to stop.');
@@ -68,7 +69,7 @@ async function run() {
     if (fingerprint(readFileSync(new URL('../' + simulator, import.meta.url), 'utf8')) !== current) continue;
     git('commit', '--only', '-m', 'Save GONK simulator', '--', simulator);
     expectedHead = git('rev-parse', 'HEAD');
-    saved = fingerprint(execFileSync('git', ['show', 'HEAD:' + simulator], { cwd: repo, encoding: 'utf8' }));
+    saved = fingerprint(committedSimulator());
   }
 }
 
