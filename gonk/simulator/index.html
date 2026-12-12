@@ -40,7 +40,7 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .beginner-card button:first-child{color:#ffd19d}
 @media(max-width:520px){.yard-full .robot-controls button{min-height:36px}}
 #awakePreference{margin-left:.3em;padding:.12em .36em;border-radius:.3em;background:#403b37;color:#e3cec0}#keepAwake[aria-pressed=true] #awakePreference{background:#2e4535;color:#c2efbd}</style>
-<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
+<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="stepPractice">Step Practice</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
 <section class="robot-controls" aria-label="Robots">
 <button id="watchMain" type="button" aria-pressed="true">Main Gonkbot</button>
 <button id="spawnBeginner" type="button">Create beginner</button>
@@ -62,8 +62,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-rocks-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1'];
+const mapRevision='woodland-steps-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1'];
 const phoneLens={x:.235,y:.478,z:.299};
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
@@ -111,22 +111,35 @@ function wheelTread(s){
 }
 
 const leftWheelX=-.441, rightWheelX=.441;
+const stepLaneX=7.2;
+const stepWaypoints=[8.9,9.85,10.7,11.42,12.1,13.38,14.6].map(z=>[stepLaneX,z]);
 const terrainFeatures=[
   {x:rightWheelX,z:7.62,w:.28,length:1.08,height:.14,crest:.40,name:'Right-wheel bumps'},
   {x:rightWheelX,z:8.40,w:.26,length:.62,height:.09,crest:.28,name:'Right-wheel bumps'},
   {x:leftWheelX,z:9.34,w:.29,length:.91,height:.15,crest:.44,name:'Left-wheel bumps'},
   {x:leftWheelX,z:10.08,w:.26,length:.62,height:.10,crest:.27,name:'Left-wheel bumps'},
   {x:0,z:11.58,w:1.72,length:1.14,height:.23,crest:.49,name:'Timber ramp'},
-  {x:0,z:13.31,w:1.82,length:1.39,height:.31,crest:.54,name:'Timber climb'}
+  {x:0,z:13.31,w:1.82,length:1.39,height:.31,crest:.54,name:'Timber climb'},
+  {x:stepLaneX+rightWheelX,z:8.76,w:.36,length:.80,height:.08,crest:.50,name:'Right-wheel practice bump'},
+  {x:stepLaneX+leftWheelX,z:9.72,w:.36,length:.78,height:.105,crest:.53,name:'Left-wheel practice bump'},
+  {x:stepLaneX,z:11.52,w:2.0,length:2.44,name:'Three step-downs',
+    heights:[[0,0],[.35,.15],[.52,.15],[.544,.10],[.69,.10],[.714,.05],[.85,.05],[.874,0],[1,0]]},
+  {x:stepLaneX,z:13.22,w:1.84,length:.62,height:.065,crest:.48,name:'Low crossing beam'},
+  {x:stepLaneX,z:14.11,w:1.84,length:.74,height:.09,crest:.53,name:'Raised crossing beam'}
 ];
 function profile(feature,z){
   const position=(z-feature.z)/feature.length+.5;
   if(position<=0||position>=1)return 0;
+  if(feature.heights){
+    const i=feature.heights.findIndex(([end])=>position<=end);
+    const [start,low]=feature.heights[i-1],[end,high]=feature.heights[i];
+    return low+(high-low)*(position-start)/(end-start);
+  }
   return feature.height*Math.min(position/feature.crest,(1-position)/(1-feature.crest));
 }
 function crawlerSurface(x,z){
   let height=0;
-  if(Math.abs(x)<1.2&&z>6.9&&z<14.2){
+  if(z>6.9&&z<14.55&&(Math.abs(x)<1.2||Math.abs(x-stepLaneX)<1.08)){
     for(const feature of terrainFeatures){
       if(Math.abs(x-feature.x)<=feature.w/2)height=Math.max(height,profile(feature,z));
     }
@@ -196,12 +209,20 @@ const soloWaypoints=[
   [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],...woodlandWaypoints,[-6.3,14.85],
   [-9.3,13.7],[-6.7,10.1],[-4.3,7.7],[-1.65,5.0],[0,4.4]
 ];
+function nextSoloWaypoint(state){
+  const distance=point=>Math.hypot(point[0]-state.x,point[1]-state.z);
+  const nearest=soloWaypoints.reduce((best,point,i)=>distance(point)<distance(soloWaypoints[best])?i:best,0);
+  return (nearest+1)%soloWaypoints.length;
+}
+const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,drill:false,crouch:.35};
 const storeKey='gonk.crawler.training.1';
 const evaluationTrials=[
-  {seed:106,weight:.28},{seed:383,weight:.28},{seed:887,weight:.28},
+  {seed:106,weight:.25},{seed:383,weight:.25},{seed:887,weight:.25},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
   {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
-  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}}
+  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}},
+  {seed:933,weight:.045,terrainStart:stepStart},
+  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 
@@ -447,7 +468,7 @@ function setup(seed,released=false){
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
     nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,duckUntil:0,guideX:p.x,guideZ:p.z,
-    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
+    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,stepWaypoint:-1,stepComplete:false,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
   if(collision(state,state.x,state.z))recover(state);
@@ -806,9 +827,18 @@ function tick(s,weights,dt){
       s.guideYaw=Math.atan2(next.x-point.x,next.z-point.z);
     }
   }
-  let [goalX,goalZ]=s.guideReleased?[s.guideX,s.guideZ]:soloWaypoints[s.waypoint];
+  if(s.guideReleased)s.stepWaypoint=-1;
+  let stepTarget=stepWaypoints[s.stepWaypoint];
+  if(stepTarget&&Math.hypot(stepTarget[0]-s.x,stepTarget[1]-s.z)<.43){
+    s.stepWaypoint++;
+    stepTarget=stepWaypoints[s.stepWaypoint];
+    if(!stepTarget){
+      s.stepWaypoint=-1;s.stepComplete=true;s.waypoint=nextSoloWaypoint(s);
+    }
+  }
+  let [goalX,goalZ]=stepTarget??(s.guideReleased?[s.guideX,s.guideZ]:soloWaypoints[s.waypoint]);
   if(s.rockCrawl&&s.waypoint>=11){s.rockCrawl=false;s.crawlComplete=true}
-  if(!s.drill&&!s.guideReleased&&Math.hypot(goalX-s.x,goalZ-s.z)<.63){
+  if(!stepTarget&&!s.drill&&!s.guideReleased&&Math.hypot(goalX-s.x,goalZ-s.z)<.63){
     s.waypoint=(s.waypoint+1)%soloWaypoints.length;
     [goalX,goalZ]=soloWaypoints[s.waypoint];
   }
@@ -845,6 +875,7 @@ function tick(s,weights,dt){
     steering=s.escapeTurn*(s.time<s.reverseUntil?.25:2.05);
   }
   if(s.rockCrawl)drive=Math.min(drive,.88);
+  if(stepTarget)drive=Math.min(drive,.70);
   if(responding)steering*=.72;
   if(!s.drill&&s.image.beam<1.48)s.duckUntil=s.time+1.25;
   const duck=!s.drill&&s.time<s.duckUntil;
@@ -973,12 +1004,13 @@ function tick(s,weights,dt){
   }
 }
 function trialScore(s){
-  return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
+  const stepProgress=s.stepComplete?1:Math.max(0,s.stepWaypoint)/stepWaypoints.length;
+  return 45*stepProgress+100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
 function startEvaluation({seed,terrainStart}){
   const state=setup(seed,seed%2===0);
   if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
-  return {state,duration:terrainStart?18:trialLength};
+  return {state,duration:terrainStart?.stepWaypoint===0?36:terrainStart?18:trialLength};
 }
 function scoreTrial(weights,trial){
   const {state,duration}=startEvaluation(trial);
@@ -1221,8 +1253,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-rocks-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1'];
+const mapRevision='woodland-steps-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1269,22 +1301,35 @@ function wheelTread(s){
 }
 
 const leftWheelX=-.441, rightWheelX=.441;
+const stepLaneX=7.2;
+const stepWaypoints=[8.9,9.85,10.7,11.42,12.1,13.38,14.6].map(z=>[stepLaneX,z]);
 const terrainFeatures=[
   {x:rightWheelX,z:7.62,w:.28,length:1.08,height:.14,crest:.40,name:'Right-wheel bumps'},
   {x:rightWheelX,z:8.40,w:.26,length:.62,height:.09,crest:.28,name:'Right-wheel bumps'},
   {x:leftWheelX,z:9.34,w:.29,length:.91,height:.15,crest:.44,name:'Left-wheel bumps'},
   {x:leftWheelX,z:10.08,w:.26,length:.62,height:.10,crest:.27,name:'Left-wheel bumps'},
   {x:0,z:11.58,w:1.72,length:1.14,height:.23,crest:.49,name:'Timber ramp'},
-  {x:0,z:13.31,w:1.82,length:1.39,height:.31,crest:.54,name:'Timber climb'}
+  {x:0,z:13.31,w:1.82,length:1.39,height:.31,crest:.54,name:'Timber climb'},
+  {x:stepLaneX+rightWheelX,z:8.76,w:.36,length:.80,height:.08,crest:.50,name:'Right-wheel practice bump'},
+  {x:stepLaneX+leftWheelX,z:9.72,w:.36,length:.78,height:.105,crest:.53,name:'Left-wheel practice bump'},
+  {x:stepLaneX,z:11.52,w:2.0,length:2.44,name:'Three step-downs',
+    heights:[[0,0],[.35,.15],[.52,.15],[.544,.10],[.69,.10],[.714,.05],[.85,.05],[.874,0],[1,0]]},
+  {x:stepLaneX,z:13.22,w:1.84,length:.62,height:.065,crest:.48,name:'Low crossing beam'},
+  {x:stepLaneX,z:14.11,w:1.84,length:.74,height:.09,crest:.53,name:'Raised crossing beam'}
 ];
 function profile(feature,z){
   const position=(z-feature.z)/feature.length+.5;
   if(position<=0||position>=1)return 0;
+  if(feature.heights){
+    const i=feature.heights.findIndex(([end])=>position<=end);
+    const [start,low]=feature.heights[i-1],[end,high]=feature.heights[i];
+    return low+(high-low)*(position-start)/(end-start);
+  }
   return feature.height*Math.min(position/feature.crest,(1-position)/(1-feature.crest));
 }
 function crawlerSurface(x,z){
   let height=0;
-  if(Math.abs(x)<1.2&&z>6.9&&z<14.2){
+  if(z>6.9&&z<14.55&&(Math.abs(x)<1.2||Math.abs(x-stepLaneX)<1.08)){
     for(const feature of terrainFeatures){
       if(Math.abs(x-feature.x)<=feature.w/2)height=Math.max(height,profile(feature,z));
     }
@@ -1330,9 +1375,11 @@ function wheelGround(x,z,yaw){
 function terrainObstacleMesh(feature){
   const x0=feature.x-feature.w/2,x1=feature.x+feature.w/2;
   const points=[],indices=[];
-  const segments=16;
-  for(let i=0;i<=segments;i++){
-    const z=feature.z+feature.length*(i/segments-.5);
+  const stops=Array.from({length:17},(_,i)=>i/16);
+  if(feature.heights)stops.push(...feature.heights.map(([position])=>position));
+  const sections=[...new Set(stops)].sort((a,b)=>a-b);
+  for(const [i,position] of sections.entries()){
+    const z=feature.z+feature.length*(position-.5);
     points.push(x0,crawlerSurface(x0+.0001,z)+.008,z,x1,crawlerSurface(x1-.0001,z)+.008,z,
       x0,surface(x0,z)-.014,z,x1,surface(x1,z)-.014,z);
     if(!i)continue;
@@ -1342,7 +1389,7 @@ function terrainObstacleMesh(feature){
   const geometry=new THREE.BufferGeometry();
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(points,3));
   geometry.setIndex(indices);geometry.computeVertexNormals();
-  const material=mat(feature.w>.40?0x856247:feature.x>0?0xae7746:0x526e75,.84);
+  const material=mat(feature.heights?0x777482:feature.w>.40?0x856247:feature.x>0?0xae7746:0x526e75,.84);
   material.side=THREE.DoubleSide;
   const mesh=shape(geometry,material,scene,0,0,0);
   mesh.userData.terrainSupport=true;mesh.userData.debugTerrain=true;
@@ -1387,7 +1434,8 @@ for(let i=0;i<33500;i++){
   const x=(gritRandom()-.5)*(original?35:41),z=original?6+gritRandom()*20:26+gritRandom()*32;
   if(!original&&Math.abs(z-39)<1.55)continue;
   const size=(.019+gritRandom()**3*.105)*(.4+.6*loose(x,z));
-  if(Math.abs(x)<1.04&&terrainFeatures.some(feature=>profile(feature,z)>.004))continue;
+  if((Math.abs(x)<1.04&&terrainFeatures.some(feature=>feature.x<1&&profile(feature,z)>.004))
+    ||(Math.abs(x-stepLaneX)<1.04&&terrainFeatures.some(feature=>feature.x>5&&profile(feature,z)>.004)))continue;
   const y=surface(x,z)+.006;
   addRock(x,y,z,size,size*.54,size*.78);
   const color=new THREE.Color().setHSL(.075+gritRandom()*.08,.10+gritRandom()*.19,.20+gritRandom()*.24);
@@ -1591,12 +1639,20 @@ const soloWaypoints=[
   [0,11.7],[0,12.5],[0,13.65],[0,14.6],[-2.15,15.3],...woodlandWaypoints,[-6.3,14.85],
   [-9.3,13.7],[-6.7,10.1],[-4.3,7.7],[-1.65,5.0],[0,4.4]
 ];
+function nextSoloWaypoint(state){
+  const distance=point=>Math.hypot(point[0]-state.x,point[1]-state.z);
+  const nearest=soloWaypoints.reduce((best,point,i)=>distance(point)<distance(soloWaypoints[best])?i:best,0);
+  return (nearest+1)%soloWaypoints.length;
+}
+const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,drill:false,crouch:.35};
 const storeKey='gonk.crawler.training.1';
 const evaluationTrials=[
-  {seed:106,weight:.28},{seed:383,weight:.28},{seed:887,weight:.28},
+  {seed:106,weight:.25},{seed:383,weight:.25},{seed:887,weight:.25},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
   {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
-  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}}
+  {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}},
+  {seed:933,weight:.045,terrainStart:stepStart},
+  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 let training=fresh();
@@ -1885,7 +1941,7 @@ function setup(seed,released=false){
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
     nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,duckUntil:0,guideX:p.x,guideZ:p.z,
-    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
+    guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,stepWaypoint:-1,stepComplete:false,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
   if(collision(state,state.x,state.z))recover(state);
@@ -2374,9 +2430,18 @@ function tick(s,weights,dt,sharedGuide){
       s.guideYaw=Math.atan2(next.x-point.x,next.z-point.z);
     }
   }
-  let [goalX,goalZ]=s.guideReleased?[s.guideX,s.guideZ]:soloWaypoints[s.waypoint];
+  if(s.guideReleased)s.stepWaypoint=-1;
+  let stepTarget=stepWaypoints[s.stepWaypoint];
+  if(stepTarget&&Math.hypot(stepTarget[0]-s.x,stepTarget[1]-s.z)<.43){
+    s.stepWaypoint++;
+    stepTarget=stepWaypoints[s.stepWaypoint];
+    if(!stepTarget){
+      s.stepWaypoint=-1;s.stepComplete=true;s.waypoint=nextSoloWaypoint(s);
+    }
+  }
+  let [goalX,goalZ]=stepTarget??(s.guideReleased?[s.guideX,s.guideZ]:soloWaypoints[s.waypoint]);
   if(s.rockCrawl&&s.waypoint>=11){s.rockCrawl=false;s.crawlComplete=true}
-  if(!s.drill&&!s.guideReleased&&Math.hypot(goalX-s.x,goalZ-s.z)<.63){
+  if(!stepTarget&&!s.drill&&!s.guideReleased&&Math.hypot(goalX-s.x,goalZ-s.z)<.63){
     s.waypoint=(s.waypoint+1)%soloWaypoints.length;
     [goalX,goalZ]=soloWaypoints[s.waypoint];
   }
@@ -2413,6 +2478,7 @@ function tick(s,weights,dt,sharedGuide){
     steering=s.escapeTurn*(s.time<s.reverseUntil?.25:2.05);
   }
   if(s.rockCrawl)drive=Math.min(drive,.88);
+  if(stepTarget)drive=Math.min(drive,.70);
   if(responding)steering*=.72;
   if(!s.drill&&s.image.beam<1.48)s.duckUntil=s.time+1.25;
   const duck=!s.drill&&s.time<s.duckUntil;
@@ -2541,12 +2607,13 @@ function tick(s,weights,dt,sharedGuide){
   }
 }
 function trialScore(s){
-  return 100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
+  const stepProgress=s.stepComplete?1:Math.max(0,s.stepWaypoint)/stepWaypoints.length;
+  return 45*stepProgress+100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
 function startEvaluation({seed,terrainStart}){
   const state=setup(seed,seed%2===0);
   if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
-  return {state,duration:terrainStart?18:trialLength};
+  return {state,duration:terrainStart?.stepWaypoint===0?36:terrainStart?18:trialLength};
 }
 function scoreTrial(weights,trial){
   const {state,duration}=startEvaluation(trial);
@@ -2611,6 +2678,7 @@ function restoreMission(saved){
   base.question=-1;base.questionPending=false;base.reply='';base.responseCount=0;base.answerUntil=0;
   base.nextQuestion=Math.floor(base.time/questionInterval+1)*questionInterval;
   base.image=null;base.nextFrame=0;base.ground=null;
+  if(!Number.isInteger(base.stepWaypoint)||base.stepWaypoint<0||base.stepWaypoint>=stepWaypoints.length)base.stepWaypoint=-1;
   base.groundSpeed=Number.isFinite(base.groundSpeed)?clamp(base.groundSpeed,-1.2,3.65):null;
   base.duckUntil=Number.isFinite(base.duckUntil)?clamp(base.duckUntil,0,base.time+1.25):0;
   base.wetLoss=Number.isFinite(base.wetLoss)?clamp(base.wetLoss,0,1):0;
@@ -2674,13 +2742,13 @@ function updateBot(display=demo,refresh=true){
   const tread=wheelTread(display).map(wheel=>treadName(wheel,drySurface));
   el('treadSurface').textContent=tread.join(' / ');
   el('groundSpeed').textContent=Math.abs(display.groundSpeed??0).toFixed(2)+' m/s';
-  const feature=terrainFeatures.find(part=>profile(part,display.z)>0&&Math.abs(display.x)<1.10);
+  const feature=terrainFeatures.find(part=>(part.x>5?Math.abs(display.x-stepLaneX)<1.04:Math.abs(display.x)<1.10)&&profile(part,display.z)>0);
   const gap=Math.hypot(display.x-display.guideX,display.z-display.guideZ);
   const surfaceName=['shallow water','mud','wet wood','ice','snow'].find(name=>tread.includes(name));
   const terrain=surfaceName?surfaceName[0].toUpperCase()+surfaceName.slice(1):
     feature?.name||(display.z>27?'Woodland trail':drySurface==='gravel'?'Gravel':'Workshop floor');
   el('intent').textContent=display.fallClock>.55?(display.fallImpact?'Resting against obstacle':'Fallen'):display.fallClock>0?'Assisted reset':display.time<display.relocatedUntil?'Moved to clear space':display.time<display.answerUntil?'Answering a question':display.drill?display.grappleState:display.time<display.turnUntil?'Backing away / turning':display.catching?'Accelerating to catch balance':display.image?.front<1.85?'Avoiding a block':display.dropout?'Weak beacon signal':!display.guideReleased?'Solo obstacle practice':gap>3.45?'Catching up':'Following guide';
-  el('badge').textContent=(display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
+  el('badge').textContent=(display.stepWaypoint>=0?'Step practice · ':display.stepComplete?'Steps complete · ':display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
   el('gyro').textContent=(display.gyro*180/Math.PI).toFixed(0)+'°/s';
   el('depth').textContent=display.image&&display.image.front<maxDepth?display.image.front.toFixed(1)+' m':'Clear';
   const scan=el('scan').getContext('2d');
@@ -2728,6 +2796,14 @@ el('restart').onclick=()=>{
 el('rockCrawl').onclick=()=>{
   restartDemo();
   Object.assign(demo,{x:0,z:5.9,yaw:0,waypoint:2,guideReleased:false,drill:false,rockCrawl:true,crouch:.35});
+  el('releaseGuide').textContent='Release guide rover';
+  el('releaseGuide').setAttribute('aria-pressed','false');
+  resetBeginners();
+  if(paused)el('pause').click();
+};
+el('stepPractice').onclick=()=>{
+  restartDemo();
+  Object.assign(demo,stepStart);
   el('releaseGuide').textContent='Release guide rover';
   el('releaseGuide').setAttribute('aria-pressed','false');
   resetBeginners();
@@ -3373,7 +3449,7 @@ function makeBeginnerState(seed){
   const state=setup(seed,demo.guideReleased);
   Object.assign(state,{
     x:demo.x,z:demo.z,yaw:demo.yaw,waypoint:demo.waypoint,crouch:demo.crouch,
-    drill:demo.drill,socketHeight:demo.socketHeight,rockCrawl:demo.rockCrawl,
+    drill:demo.drill,socketHeight:demo.socketHeight,rockCrawl:demo.rockCrawl,stepWaypoint:demo.stepWaypoint,
     guideX:demo.guideX,guideZ:demo.guideZ,guideYaw:demo.guideYaw,nextQuestion:Infinity
   });
   return state;
@@ -3384,11 +3460,8 @@ function setGuideActivity(state){
   state.nextSample=state.nextFrame=0;
   if(state.guideReleased){
     state.rockCrawl=false;
-  }else{
-    const distance=point=>Math.hypot(point[0]-state.x,point[1]-state.z);
-    const nearest=soloWaypoints.reduce((best,point,i)=>distance(point)<distance(soloWaypoints[best])?i:best,0);
-    state.waypoint=(nearest+1)%soloWaypoints.length;
-  }
+    state.stepWaypoint=-1;
+  }else state.waypoint=nextSoloWaypoint(state);
 }
 function resetBeginners(blocked=false){
   const occupied=[demo];

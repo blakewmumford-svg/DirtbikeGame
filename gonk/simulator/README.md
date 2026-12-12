@@ -23,3 +23,5 @@ The far end of the woodland loop has a snowy ridge with patches of bare ice. Sno
 **Phone camera** uses the lens in the upper-right corner of Gonkbot’s screen. The simulated depth scan shares that lens position and follows the robot’s tilt. The outside views remain available for watching the robot and the course.
 
 Boulder contacts and phone depth readings use the visible faceted rock shapes. **Show hitboxes** draws those same shapes so you can see the clearance around the rocks.
+
+**Step Practice** starts GONK in a separate lane with staggered wheel bumps, a ramp up to three low step-downs, and two low crossing beams. The trainer evaluates straight and slightly angled starts in this lane and rewards reaching the end.

@@ -350,3 +350,7 @@ Removed the Woodland Loop and Snowy Ridge signs from the continuous yard. The ph
 ### Boulder contact and depth sensing — December 12, 2026
 
 The outline of each boulder now determines collision for the body and wheels, the grapple sweep, and corner-phone-camera depth. Bounding boxes only narrow the initial search. The existing hitbox overlay draws the boulder mesh. Browser, worker, and hosted trainer share the same convex geometry. `woodland-rocks-v1` carries forward the controller, candidate count, and position before rescoring.
+
+### Step Practice — December 12, 2026
+
+Added a practice lane with staggered left and right bumps, three beveled 5 cm step-downs, and two low crossing beams. Tap **Step Practice** to send Main Gonkbot and any beginners into the drill. Releasing the guide rover exits the drill. Two dedicated training runs reward getting farther down the lane. `woodland-steps-v1` migrates the existing controller, position, and candidate count.
