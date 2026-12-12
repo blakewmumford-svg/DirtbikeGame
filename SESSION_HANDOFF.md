@@ -307,3 +307,7 @@ Validation: npm run check, existing inputs suite and simulated-room suite passed
 Final pre-release checks passed after the spacing adjustment: four-size tap/click preview, unmocked offline startup/drive, syntax and diff whitespace checks. Input and simulated-room suites passed, including guest read-only tuning/event controls. No new gameplay changes or pending limb/boost changes are included.
 
 Publication verified: game commit e55a5aa5f47671dc778c36cff50a0ce5460cc987 was pushed to remote main. GitHub Pages run 44932524578 completed successfully: https://github.com/blakewmumford-svg/DirtbikeGame/actions/runs/44932524578 . The Debug button is deployed to the usual bookmarked address; users should reload the game. Paused bent-limb checkpoint and limited-boost request remain unpublished/unimplemented as described above. No environment configuration was published.
+
+## GONK browser simulator
+
+The latest 3D simulator lives at `gonk/simulator/index.html` and is published by the existing Pages workflow. The original V14 launcher and versioned page still use `gonk/index.html`. The simulator's README describes browser edits and local save-to-publish.

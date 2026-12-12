@@ -33,6 +33,8 @@ jobs:
           cp dirtbike_wheelie_landing_fixed.html _site/index.html
           mkdir -p _site/gonk
           cp gonk/index.html _site/gonk/index.html
+          mkdir -p _site/gonk/simulator
+          cp gonk/simulator/index.html _site/gonk/simulator/index.html
           version=$(sed -n 's/.*G O N K \/ \([0-9][0-9]*\).*/\1/p' gonk/index.html | head -1)
           test -n "$version"
           mkdir -p "_site/gonk/v$version"
