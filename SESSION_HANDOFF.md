@@ -310,6 +310,8 @@ Publication verified: game commit e55a5aa5f47671dc778c36cff50a0ce5460cc987 was p
 
 ## GONK browser simulator
 
+Start with [the GONK handoff for the next chat](docs/GONK_HANDOFF.md).
+
 The latest 3D simulator lives at `gonk/simulator/index.html` and is published by the existing Pages workflow. The original V14 launcher and versioned page still use `gonk/index.html`. The simulator's README describes browser edits and local save-to-publish.
 
 
