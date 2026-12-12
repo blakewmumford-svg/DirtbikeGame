@@ -7,6 +7,9 @@ on:
       - dirtbike_wheelie_landing_fixed.html
       - .github/workflows/pages.yml
       - 'gonk/**'
+      - scripts/train-gonk.mjs
+  schedule:
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -20,12 +23,30 @@ concurrency:
 
 jobs:
   deploy:
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    timeout-minutes: 12
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Train the GONK simulator and save progress
+        run: |
+          node scripts/train-gonk.mjs 60
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add gonk/simulator/training.json
+          git commit -m 'Save simulated GONK training progress'
+          git push origin HEAD:main
       - uses: actions/configure-pages@v5
       - name: Prepare the playable site
         run: |
@@ -34,7 +55,7 @@ jobs:
           mkdir -p _site/gonk
           cp gonk/index.html _site/gonk/index.html
           mkdir -p _site/gonk/simulator
-          cp gonk/simulator/index.html _site/gonk/simulator/index.html
+          cp gonk/simulator/index.html gonk/simulator/training.json _site/gonk/simulator/
           version=$(sed -n 's/.*G O N K \/ \([0-9][0-9]*\).*/\1/p' gonk/index.html | head -1)
           test -n "$version"
           mkdir -p "_site/gonk/v$version"

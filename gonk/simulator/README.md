@@ -6,4 +6,6 @@ GitHub Pages deploys automatically when a commit changes the simulator on `main`
 
 To publish automatically from local file saves, run `node scripts/watch-gonk-publish.mjs` in an authenticated checkout at `origin/main`. Leave it running while editing `gonk/simulator/index.html`. It commits that file after the save settles and pushes to `main`. Stop it with Ctrl+C. If the remote branch moves independently, sync the checkout and restart the watcher. A failed push leaves your commit in the checkout.
 
-The simulator saves its training scores in browser storage.
+Tap **Ask GONK**, then **Talk**, in Chrome to ask one spoken question. The browser may use its speech recognition service. The simulator sends no question audio or transcript to GitHub.
+
+GitHub Actions trains the simulated controller every 30 minutes and publishes its saved progress with the simulator. Each run evaluates up to 60 candidates and stores the best score and settings in `training.json`. GitHub can delay scheduled runs. The simulator also keeps separate local training progress in browser storage.

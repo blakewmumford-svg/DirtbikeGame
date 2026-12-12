@@ -20,11 +20,11 @@ main.yard-full{position:fixed;inset:0;max-width:none;width:100%;height:100%;padd
 .yard-full footer{position:absolute;z-index:2;bottom:0;left:0;width:auto;padding:7px 10px;background:#151c17d9}
 .yard-full details{display:none}
 @media(max-width:520px){.yard-full .badge{top:auto;bottom:48px}.yard-full footer small:first-child{display:none}.yard-full header{padding:4px 5px}.yard-full header button{font-size:10px;padding:5px 6px}}
-#awakeState[data-state=on]{color:#bce8af}#awakeState[data-state=blocked]{color:#ffcc94}#graphicsState:not([hidden]){position:absolute;z-index:4;inset:45% 12% auto;text-align:center;background:#171f18;padding:14px;border:1px solid #809177;border-radius:8px}</style>
+#awakeState[data-state=on]{color:#bce8af}#awakeState[data-state=blocked]{color:#ffcc94}#graphicsState:not([hidden]){position:absolute;z-index:4;inset:45% 12% auto;text-align:center;background:#171f18;padding:14px;border:1px solid #809177;border-radius:8px}#manualQuestionForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto}#voiceQuestion{justify-self:start}#voiceQuestionStatus{overflow-wrap:anywhere;letter-spacing:0}</style>
 <main><header><div><small>GONKBOT MOTION LAB</small><h1>Level-leg training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-describedby="awakeState">Keep screen awake</button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
-<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button></form></div></div><footer><small>Drag to orbit · Scroll to zoom</small><output id="speedRead"></output><small id="awakeState" role="status"></small></footer></article><aside>
+<div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Scroll to zoom</small><output id="speedRead"></output><small id="awakeState" role="status"></small></footer></article><aside>
 <small>GONK'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
-<small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button></aside></div>
+<small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button><p><small id="cloudTraining">Checking GitHub training…</small></p></aside></div>
 <details><summary>How GONK learns to balance</summary><p>GONK estimates tilt from a simulated gyro and accelerometer. The trainer tries different corrections and scores each controller on how well it follows the guide while avoiding falls and collisions. When GONK tips forward, both wheel motors briefly accelerate to catch up with the body. The camera limits that boost when a block is close. Unstable motion, slopes and gravel can still cause falls. After a fall, the simulator assists GONK back upright for another attempt.</p><p>The phone camera mode shows GONK’s first-person view. The color strip shows the virtual camera’s depth scan. Red means a nearby obstacle and amber means a low beam. GONK uses the scan to slow down and steer. It backs up and turns after contact. Hitbox view shows the solid volumes used by the simulation. GONK checks front and rear clearance after a fall. If the space is obstructed, the simulator places him in the nearest clear pose it can find. Each visible gravel stone has a fitted contact shape under the tires. Hitbox outlines show solid props, ramps and gravel near GONK. The wheel readout shows each tire’s contact height. The hips and knees bend independently to keep the body level side to side. GONK can still pitch forward or backward while balancing. GONK starts in solo practice. Release the guide rover when you want him to follow it again. The grapple drill uses swept collision checks on the hook and socket rim. GONK changes leg height to align the hook. A question is sent to the original V14 response logic every two minutes of unpaused viewing. Answers appear in the top-right panel and V14 sound replies are shown as GONK counts. Driving continues during each answer.</p></details>
 </main><script type="text/plain" id="v14GonkRecording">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</script>
 <script id="three-engine">console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -2065,6 +2065,7 @@ function finishTraining(result,job){
   const fastJob=trainingBusy==='fast';
   training=result;
   trainingBusy=false;
+  adoptCloudCheckpoint();
   try{localStorage.setItem(storeKey,JSON.stringify(training))}catch{}
   refreshTraining();
   if(fastJob&&batch>0){
@@ -2403,6 +2404,7 @@ const askButton=el('askGonk');
 const askInput=el('manualQuestion');
 function setAskOpen(open){
   askForm.hidden=!open;
+  if(!open)stopListening(true);
   askButton.setAttribute('aria-expanded',String(open));
   if(open)askInput.focus();
 }
@@ -2463,6 +2465,107 @@ new ResizeObserver(([entry])=>{
   yard.style.setProperty('--toolbar-height',entry.target.offsetHeight+'px');
 }).observe(yard.querySelector('header'));
 syncFullscreen();
+
+const voiceButton=el('voiceQuestion');
+const voiceStatus=el('voiceQuestionStatus');
+const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listening=null, listenTimer=null;
+function stopListening(abort=false){
+  if(!listening)return;
+  if(abort){
+    const current=listening;
+    listening=null;clearTimeout(listenTimer);
+    voiceButton.textContent='🎙 Talk';voiceButton.setAttribute('aria-pressed','false');
+    try{current.abort()}catch{}
+  }else{try{listening.stop()}catch{}}
+}
+voiceButton.disabled=!Recognizer;
+if(!Recognizer)voiceStatus.textContent='Voice input is unavailable in this browser. You can type a question.';
+voiceButton.onclick=()=>{
+  if(listening){stopListening();return}
+  const session=new Recognizer();
+  listening=session;
+  let delivered=false,failed=false;
+  session.lang='en-CA';session.continuous=false;session.interimResults=true;session.maxAlternatives=1;
+  voiceButton.textContent='Stop listening';voiceButton.setAttribute('aria-pressed','true');
+  voiceStatus.textContent='Waiting for microphone…';
+  session.onstart=()=>{
+    if(listening!==session)return;
+    voiceStatus.textContent='Listening…';
+    listenTimer=setTimeout(()=>{if(listening===session)stopListening()},12000);
+  };
+  session.onresult=event=>{
+    if(listening!==session||delivered)return;
+    for(let i=event.resultIndex;i<event.results.length;i++){
+      const result=event.results[i];
+      const transcript=result[0]?.transcript.trim().slice(0,180);
+      if(!transcript)continue;
+      voiceStatus.textContent=transcript;
+      if(result.isFinal){
+        delivered=true;
+        askInput.value='';
+        enqueueLiveQuestion({index:-1,text:transcript});
+        stopListening();
+        break;
+      }
+    }
+  };
+  session.onerror=event=>{
+    if(listening!==session||delivered)return;
+    failed=true;
+    voiceStatus.textContent=event.error==='not-allowed'||event.error==='service-not-allowed'
+      ?'Allow microphone access in Chrome, then try again.'
+      :event.error==='no-speech'?'No speech heard. Tap Talk again.'
+      :'Voice input couldn’t start. You can type your question.';
+  };
+  session.onend=()=>{
+    if(listening!==session)return;
+    listening=null;clearTimeout(listenTimer);
+    voiceButton.textContent='🎙 Talk';voiceButton.setAttribute('aria-pressed','false');
+    if(delivered){voiceStatus.textContent='';setAskOpen(false)}
+    else if(!failed)voiceStatus.textContent='No question sent.';
+  };
+  try{session.start()}catch{
+    listening=null;
+    voiceButton.textContent='🎙 Talk';voiceButton.setAttribute('aria-pressed','false');
+    voiceStatus.textContent='Microphone unavailable. You can type your question.';
+  }
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening(true)});
+window.addEventListener('pagehide',()=>stopListening(true));
+
+let cloudCheckpoint=null, cloudRequest=false, cloudRefreshAt=0;
+function adoptCloudCheckpoint(){
+  if(!cloudCheckpoint||trainingBusy)return;
+  const state=cloudCheckpoint.state;
+  if(training.score!==null&&state.score<=training.score)return;
+  const firstTrial=demo.time<3;
+  training={...state,weights:[...state.weights]};
+  if(firstTrial)activeWeights=[...training.weights];
+  try{localStorage.setItem(storeKey,JSON.stringify(training))}catch{}
+  refreshTraining();
+}
+async function refreshCloudTraining(){
+  if(!/^https?:$/.test(location.protocol)||document.hidden||cloudRequest||Date.now()<cloudRefreshAt)return;
+  cloudRequest=true;
+  cloudRefreshAt=Date.now()+300000;
+  try{
+    const reply=await fetch('training.json',{cache:'no-store'});
+    if(!reply.ok)throw Error('Checkpoint unavailable');
+    const checkpoint=await reply.json(), state=checkpoint.state;
+    if(checkpoint.schema!==1||!Number.isSafeInteger(state?.round)||state.round<1
+      ||!Number.isFinite(state.score)||!Number.isFinite(state.initial)
+      ||state.weights?.length!==ranges.length||!state.weights.every(Number.isFinite))throw Error('Invalid checkpoint');
+    cloudCheckpoint=checkpoint;
+    el('cloudTraining').textContent='GitHub training · '+state.round+' tested';
+    adoptCloudCheckpoint();
+  }catch{
+    if(!cloudCheckpoint)el('cloudTraining').textContent='GitHub training progress unavailable';
+  }finally{cloudRequest=false}
+}
+setInterval(refreshCloudTraining,300000);
+window.addEventListener('focus',refreshCloudTraining);
+refreshCloudTraining();
 
 let previous=performance.now(),accumulator=0,trainingClock=0,hudClock=0;
 let previousPose=null;

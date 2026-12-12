@@ -1,0 +1,56 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { performance } from 'node:perf_hooks';
+import { constants, createContext, runInContext } from 'node:vm';
+
+const simulator = new URL('../gonk/simulator/index.html', import.meta.url);
+const checkpoint = new URL('training.json', simulator);
+const html = readFileSync(simulator, 'utf8');
+const engine = html.match(/<script id="three-engine">([\s\S]*?)<\/script>/)?.[1];
+const main = html.match(/<script>\s*'use strict';([\s\S]*?)<\/script>/)?.[1];
+if (!engine || !main) throw Error('Could not find the simulator and its bundled 3D engine.');
+
+const beforeRender = main.indexOf('let demo=setup(');
+if (beforeRender === -1) throw Error('Could not find the simulator startup boundary.');
+
+// Initialize the same collision world and deterministic gravel used on the live page.
+// The training evaluator only needs geometry and simulation math. Skip WebGL and paint.
+const simulation = main.slice(0, beforeRender)
+  .replace(/let renderer;[\s\S]*?(?=const scene =)/, 'const renderer = null;\n')
+  .replace(/const texture=\(w,h,paint\)=>\{[\s\S]*?\n\};/, 'const texture=()=>new THREE.Texture();');
+const vm = createContext(constants.DONT_CONTEXTIFY);
+vm.console = { warn() {} };
+vm.document = { getElementById: () => null };
+runInContext(engine, vm, { filename: 'three.js' });
+runInContext(simulation, vm, { filename: 'gonk/simulator/index.html' });
+const model = createHash('sha256').update(simulation).digest('hex');
+let saved;
+try {
+  saved = JSON.parse(readFileSync(checkpoint, 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
+const limit = Number(process.argv[2] ?? 60);
+if (!Number.isInteger(limit) || limit < 1 || limit > 2000) {
+  throw Error('Candidate count must be an integer from 1 to 2000.');
+}
+const fresh = runInContext('fresh()', vm);
+const weights = saved?.state?.weights;
+const valid = Array.isArray(weights) && weights.length === fresh.weights.length && weights.every(Number.isFinite);
+vm.trainingState = valid && saved.schema === 1 && saved.model === model
+  ? saved.state
+  : { ...fresh, weights: valid ? weights : fresh.weights };
+
+const start = performance.now();
+for (let i = 0; i < limit; i++) {
+  vm.trainingState = runInContext('evaluateCandidate(trainingState)', vm);
+  if (performance.now() - start > 240_000) break;
+}
+const state = vm.trainingState;
+if (!Number.isSafeInteger(state.round) || state.round < 1 || !Number.isFinite(state.score)) {
+  throw Error('Training did not produce a usable checkpoint.');
+}
+writeFileSync(checkpoint, JSON.stringify({
+  schema: 1, model, trainedAt: new Date().toISOString(), state
+}, null, 2) + '\n');
+console.log('Saved candidate ' + state.round + ' with best score ' + state.score.toFixed(2));

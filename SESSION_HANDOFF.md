@@ -311,3 +311,6 @@ Publication verified: game commit e55a5aa5f47671dc778c36cff50a0ce5460cc987 was p
 ## GONK browser simulator
 
 The latest 3D simulator lives at `gonk/simulator/index.html` and is published by the existing Pages workflow. The original V14 launcher and versioned page still use `gonk/index.html`. The simulator's README describes browser edits and local save-to-publish.
+
+
+The simulator supports one-question voice input using the browser speech service. Pages runs simulated controller training every 30 minutes and saves the checkpoint as `gonk/simulator/training.json`. `node scripts/train-gonk.mjs 4` runs a short local batch using the same world and evaluator without WebGL. The save watcher can fast-forward training-only changes while preserving local simulator edits.

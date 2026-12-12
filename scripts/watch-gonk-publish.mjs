@@ -13,6 +13,14 @@ const git = (...args) => execFileSync('git', args, {
 const fingerprint = html => createHash('sha256').update(html).digest('hex');
 const committedSimulator = () => execFileSync('git', ['show', 'HEAD:' + simulator], { cwd: repo, encoding: 'utf8' });
 
+function includePublishedTraining(previous,remote) {
+  if (git('merge-base', previous, remote) !== previous) return false;
+  const changed = git('diff', '--name-only', previous, remote).split('\n').filter(Boolean);
+  if (!changed.length || changed.some(path => path !== 'gonk/simulator/training.json')) return false;
+  git('merge', '--ff-only', remote);
+  return true;
+}
+
 function fetchPublishedHead() {
   git('fetch', 'origin', destination);
   return git('rev-parse', 'FETCH_HEAD');
@@ -63,8 +71,12 @@ async function run() {
     }
     if (current === saved || Date.now() - stableSince < 1500) continue;
     if (!/^<!doctype html>/i.test(html.trimStart()) || !/<\/html>\s*$/i.test(html)) continue;
-    if (fetchPublishedHead() !== publishedHead) {
-      throw Error('GitHub main changed. Your saved file is still in this checkout. Sync before restarting the watcher.');
+    const remote = fetchPublishedHead();
+    if (remote !== publishedHead) {
+      if (!includePublishedTraining(publishedHead, remote)) {
+        throw Error('GitHub main changed. Your saved file is still in this checkout. Sync before restarting the watcher.');
+      }
+      expectedHead = publishedHead = remote;
     }
     if (fingerprint(readFileSync(new URL('../' + simulator, import.meta.url), 'utf8')) !== current) continue;
     git('commit', '--only', '-m', 'Save GONK simulator', '--', simulator);
