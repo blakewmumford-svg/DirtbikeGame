@@ -62,8 +62,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-winter-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1'];
+const mapRevision='woodland-phone-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1'];
+const phoneLens={x:.235,y:.478,z:.299};
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -336,6 +337,9 @@ function workshopAnswer(s){
     }
     return left===right?'Both wheels are on '+left+'.':'My left wheel is on '+left+' and my right wheel is on '+right+'.';
   }
+  if(/\b(where is your camera|how many cameras do you have|can you see behind you)\b/.test(text)){
+    return 'I look forward through one camera in the upper-right corner of my phone. To see behind me, I have to turn around.';
+  }
   if(/\b(see|obstacle|how far|distance)\b/.test(text)&&/\b(ahead|in front|camera|obstacle)\b/.test(text)){
     const range=s.image?.front;
     if(range===undefined)return 'I’m waiting for a depth reading from my simulated camera.';
@@ -439,7 +443,7 @@ function setup(seed,released=false){
   const state={x:0,z:.86,yaw:0,time:0,travel:0,left:0,right:0,groundSpeed:null,wetLoss:0,waterContact:0,mudContact:0,
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
-    nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,guideX:p.x,guideZ:p.z,
+    nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,duckUntil:0,guideX:p.x,guideZ:p.z,
     guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
@@ -669,34 +673,61 @@ function restingPose(s){
 
 const maxDepth=5;
 const cameraRays=31;
-const fov=1.24;
-// Project scene obstacles into a small synthetic depth image at the phone's viewpoint.
-function rayBox(x,z,dx,dz,box){
-  const tx0=(box.x-box.w/2-x)/dx,tx1=(box.x+box.w/2-x)/dx;
-  const tz0=(box.z-box.d/2-z)/dz,tz1=(box.z+box.d/2-z)/dz;
-  const enter=Math.max(Math.min(tx0,tx1),Math.min(tz0,tz1),0);
-  const leave=Math.min(Math.max(tx0,tx1),Math.max(tz0,tz1));
-  return leave>=enter?enter:Infinity;
+const phoneHorizontalFov=1.24, phoneVerticalFov=.86;
+const samplingRows=[-.32,-.16,0,.16,.32];
+
+function phoneCameraPose(s){
+  const support=s.ground??wheelGround(s.x,s.z,s.yaw);
+  const rest=s.fallClock>0?restingPose(s):null;
+  const root=rest?.root??0, lean=rest?.lean??s.tilt, pitch=root+lean;
+  const height=solveLegs(support,lean,s.crouch).height+phoneLens.y;
+  const sinPitch=Math.sin(pitch),cosPitch=Math.cos(pitch);
+  const sinYaw=Math.sin(s.yaw),cosYaw=Math.cos(s.yaw);
+  const reach=tireRadius*Math.sin(root)+height*sinPitch+phoneLens.z*cosPitch;
+  return {
+    x:s.x+phoneLens.x*cosYaw+reach*sinYaw,
+    y:support.mean+(rest?.rise??0)+tireRadius*Math.cos(root)+height*cosPitch-phoneLens.z*sinPitch,
+    z:s.z-phoneLens.x*sinYaw+reach*cosYaw,
+    sinPitch,cosPitch,sinYaw,cosYaw
+  };
 }
+
+function cameraRayDepth(lens,ix,iy,iz,box){
+  const ax=(box.minX-lens.x)*ix,bx=(box.maxX-lens.x)*ix;
+  const ay=(box.minY-lens.y)*iy,by=(box.maxY-lens.y)*iy;
+  const az=(box.minZ-lens.z)*iz,bz=(box.maxZ-lens.z)*iz;
+  const enter=Math.max(0,Math.min(ax,bx),Math.min(ay,by),Math.min(az,bz));
+  const exit=Math.min(Math.max(ax,bx),Math.max(ay,by),Math.max(az,bz));
+  return enter<=exit?enter:Infinity;
+}
+
 function readCamera(s){
-  const x=s.x+.27*Math.sin(s.yaw),z=s.z+.27*Math.cos(s.yaw);
+  const lens=phoneCameraPose(s);
+  const solids=localSolids(s,lens.x,lens.z,maxDepth+.2);
   const im=[];
-  const lens=muzzle(s).y+.33*Math.cos(s.tilt);
-  const visible=localSolids(s,x,z,maxDepth+.2).filter(box=>box.maxY>.12&&!box.lowBeam);
-  const probeSlope=-Math.sin(s.tilt)*.18;
+  const halfWidth=Math.tan(phoneHorizontalFov/2);
   for(let i=0;i<cameraRays;i++){
-    const a=s.yaw+fov*(i/(cameraRays-1)-.5);
-    const dx=Math.sin(a)||1e-9,dz=Math.cos(a)||1e-9;
-    let depth=maxDepth;
-    for(const block of visible){
-      const hit=rayBox(x,z,dx,dz,{x:block.x,z:block.z,w:block.hx*2,d:block.hz*2});
-      if(hit>=depth)continue;
-      const y=lens+hit*probeSlope;
-      if(y>=block.minY-.16&&y<=block.maxY+.11)depth=hit;
+    const horizontal=halfWidth*(2*i/(cameraRays-1)-1);
+    let depth=maxDepth,beam=maxDepth;
+    for(const vertical of samplingRows){
+      const forward=lens.cosPitch+vertical*lens.sinPitch;
+      const dx=lens.sinYaw*forward+lens.cosYaw*horizontal;
+      const dy=-lens.sinPitch+vertical*lens.cosPitch;
+      const dz=lens.cosYaw*forward-lens.sinYaw*horizontal;
+      const length=Math.hypot(dx,dy,dz);
+      const ix=length/(dx||1e-9),iy=length/(dy||1e-9),iz=length/(dz||1e-9);
+      let nearest=maxDepth,overhead=false;
+      for(const block of solids){
+        const hit=cameraRayDepth(lens,ix,iy,iz,block);
+        if(hit>=nearest)continue;
+        nearest=hit;overhead=Boolean(block.lowBeam);
+      }
+      // Only the nearest object in a pixel is visible. A beam is an overhead
+      // clearance reading, and other visible objects affect steering.
+      if(overhead)beam=Math.min(beam,nearest);
+      else depth=Math.min(depth,nearest);
     }
-    depth=Math.min(depth, (dx>0?yardLimit-x:-yardLimit-x)/dx,(dz>0?yardEnd-z:-5.7-z)/dz);
-    const beam=rayBox(x,z,dx,dz,{x:0,z:0,w:2.17,d:.34});
-    im.push({depth,beam:beam<depth?beam:maxDepth});
+    im.push({depth,beam});
   }
   const center=im.slice(9,22);
   return {rays:im,front:Math.min(...center.map(r=>r.depth)),beam:Math.min(...center.map(r=>r.beam)),
@@ -768,7 +799,8 @@ function tick(s,weights,dt){
   }
   if(s.rockCrawl)drive=Math.min(drive,.88);
   if(responding)steering*=.72;
-  const duck=!s.drill&&(s.image.beam<1.70||(Math.abs(s.x)<1.15&&Math.abs(s.z)<.52));
+  if(!s.drill&&s.image.beam<1.48)s.duckUntil=s.time+1.25;
+  const duck=!s.drill&&s.time<s.duckUntil;
   let requestedPose=duck?.98:gravel*.53;
   if(s.drill){
     drive=clamp((.86-s.z)*1.4,-.36,.36);
@@ -958,6 +990,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x81948d);
 scene.fog = new THREE.FogExp2(0x81948d,.016);
 const camera = new THREE.PerspectiveCamera(47,1,.08,100);
+const phoneLens={x:.235,y:.478,z:.299};
 const target = new THREE.Vector3(0,.75,0);
 scene.add(new THREE.HemisphereLight(0xe5f4ff,0x50433a,2.1));
 const sun = new THREE.DirectionalLight(0xffdfb0,3.1);
@@ -1102,6 +1135,12 @@ const screen=new THREE.MeshStandardMaterial({color:0x173744,emissive:0x112835,em
 box(chassis,screen,0,.387,.267,.565,.248,.012);
 const pixel=new THREE.MeshBasicMaterial({color:0xabf4ff});
 const eyes=[-.105,.105].map(x=>box(chassis,pixel,x,.398,.277,.062,.106,.006));
+const phoneLensHousing=shape(new THREE.CylinderGeometry(.024,.024,.018,14),dark,chassis,
+  phoneLens.x,phoneLens.y,phoneLens.z-.012);
+phoneLensHousing.rotation.x=Math.PI/2;
+const phoneLensGlass=shape(new THREE.SphereGeometry(.014,12,7),mat(0x39626f,.18,.52),chassis,
+  phoneLens.x,phoneLens.y,phoneLens.z-.008);
+phoneLensGlass.scale.z=.55;
 const mainNameplate=sign(chassis,'MAIN GONKBOT',0,.147,.244,.32,.068);
 for(let x of [-.274,.274])for(let y of [.10,.57]){
   const screw=shape(new THREE.CylinderGeometry(.017,.017,.009,10),steel,chassis,x,y,.245);
@@ -1135,8 +1174,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-winter-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1'];
+const mapRevision='woodland-phone-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1430,7 +1469,6 @@ function laySnow(){
   snow.userData.terrainSupport=true;
 }
 laySnow();
-sign(scene,'SNOWY RIDGE',-13.65,surface(-13.65,47.35)+1.02,47.35,2.1,.35).rotation.y=Math.PI;
 const rippleMap=texture(256,128,(ctx,w,h)=>{
   const image=ctx.createImageData(w,h);
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){
@@ -1466,7 +1504,6 @@ function creek(){
   }
 }
 creek();
-sign(scene,'WOODLAND LOOP',-4.0,1.15,25.5,2.6,.32).rotation.y=Math.PI;
 
 const guide=new THREE.Group();scene.add(guide);
 box(guide,amber,0,.235,0,.53,.20,.59);
@@ -1681,6 +1718,9 @@ function workshopAnswer(s){
     }
     return left===right?'Both wheels are on '+left+'.':'My left wheel is on '+left+' and my right wheel is on '+right+'.';
   }
+  if(/\b(where is your camera|how many cameras do you have|can you see behind you)\b/.test(text)){
+    return 'I look forward through one camera in the upper-right corner of my phone. To see behind me, I have to turn around.';
+  }
   if(/\b(see|obstacle|how far|distance)\b/.test(text)&&/\b(ahead|in front|camera|obstacle)\b/.test(text)){
     const range=s.image?.front;
     if(range===undefined)return 'I’m waiting for a depth reading from my simulated camera.';
@@ -1793,7 +1833,7 @@ function setup(seed,released=false){
   const state={x:0,z:.86,yaw:0,time:0,travel:0,left:0,right:0,groundSpeed:null,wetLoss:0,waterContact:0,mudContact:0,
     tilt:(random()-.5)*.065,pitchRate:0,crouch:.63,imuPitch:0,gyro:0,imuBias:(random()-.5)*.105,motor:0,
     image:null,nextFrame:0,reverseUntil:0,turnUntil:0,escapeTurn:1,fallAngle:0,maxFall:0,catching:false,catchCount:0,catchPower:0,bias:random()*.32-.16,grip:.62+random()*.27,random,seenRange:2,seenAngle:0,
-    nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,guideX:p.x,guideZ:p.z,
+    nextSample:0,contact:0,falls:0,good:0,error:0,bumpClock:0,fallClock:0,fallPose:null,fallImpact:false,duckUntil:0,guideX:p.x,guideZ:p.z,
     guideYaw:bay.yaw,guideReleased:released,entryTravel:0,waypoint:0,furthestZone:0,woodlandSeconds:0,ground:null,drill:true,grappleClock:0,socketHeight:seed%2?.54:.72,grappleState:'Lining up hook',hook:null,
     grappleUntil:0,latched:false,shots:0,grappleHits:0,grappleMisses:0,
     relocations:0,relocatedUntil:0,nextQuestion:120,questionPending:false,question:-1,questionAt:0,reply:'',answerUntil:0,answers:0,missed:0,wheelTurn:[0,0],blocked:0,dropout:false};
@@ -2105,34 +2145,61 @@ function drawDebug(s,fallPose){
 
 const maxDepth=5;
 const cameraRays=31;
-const fov=1.24;
-// Project scene obstacles into a small synthetic depth image at the phone's viewpoint.
-function rayBox(x,z,dx,dz,box){
-  const tx0=(box.x-box.w/2-x)/dx,tx1=(box.x+box.w/2-x)/dx;
-  const tz0=(box.z-box.d/2-z)/dz,tz1=(box.z+box.d/2-z)/dz;
-  const enter=Math.max(Math.min(tx0,tx1),Math.min(tz0,tz1),0);
-  const leave=Math.min(Math.max(tx0,tx1),Math.max(tz0,tz1));
-  return leave>=enter?enter:Infinity;
+const phoneHorizontalFov=1.24, phoneVerticalFov=.86;
+const samplingRows=[-.32,-.16,0,.16,.32];
+
+function phoneCameraPose(s){
+  const support=s.ground??wheelGround(s.x,s.z,s.yaw);
+  const rest=s.fallClock>0?restingPose(s):null;
+  const root=rest?.root??0, lean=rest?.lean??s.tilt, pitch=root+lean;
+  const height=solveLegs(support,lean,s.crouch).height+phoneLens.y;
+  const sinPitch=Math.sin(pitch),cosPitch=Math.cos(pitch);
+  const sinYaw=Math.sin(s.yaw),cosYaw=Math.cos(s.yaw);
+  const reach=tireRadius*Math.sin(root)+height*sinPitch+phoneLens.z*cosPitch;
+  return {
+    x:s.x+phoneLens.x*cosYaw+reach*sinYaw,
+    y:support.mean+(rest?.rise??0)+tireRadius*Math.cos(root)+height*cosPitch-phoneLens.z*sinPitch,
+    z:s.z-phoneLens.x*sinYaw+reach*cosYaw,
+    sinPitch,cosPitch,sinYaw,cosYaw
+  };
 }
+
+function cameraRayDepth(lens,ix,iy,iz,box){
+  const ax=(box.minX-lens.x)*ix,bx=(box.maxX-lens.x)*ix;
+  const ay=(box.minY-lens.y)*iy,by=(box.maxY-lens.y)*iy;
+  const az=(box.minZ-lens.z)*iz,bz=(box.maxZ-lens.z)*iz;
+  const enter=Math.max(0,Math.min(ax,bx),Math.min(ay,by),Math.min(az,bz));
+  const exit=Math.min(Math.max(ax,bx),Math.max(ay,by),Math.max(az,bz));
+  return enter<=exit?enter:Infinity;
+}
+
 function readCamera(s){
-  const x=s.x+.27*Math.sin(s.yaw),z=s.z+.27*Math.cos(s.yaw);
+  const lens=phoneCameraPose(s);
+  const solids=localSolids(s,lens.x,lens.z,maxDepth+.2);
   const im=[];
-  const lens=muzzle(s).y+.33*Math.cos(s.tilt);
-  const visible=localSolids(s,x,z,maxDepth+.2).filter(box=>box.maxY>.12&&!box.lowBeam);
-  const probeSlope=-Math.sin(s.tilt)*.18;
+  const halfWidth=Math.tan(phoneHorizontalFov/2);
   for(let i=0;i<cameraRays;i++){
-    const a=s.yaw+fov*(i/(cameraRays-1)-.5);
-    const dx=Math.sin(a)||1e-9,dz=Math.cos(a)||1e-9;
-    let depth=maxDepth;
-    for(const block of visible){
-      const hit=rayBox(x,z,dx,dz,{x:block.x,z:block.z,w:block.hx*2,d:block.hz*2});
-      if(hit>=depth)continue;
-      const y=lens+hit*probeSlope;
-      if(y>=block.minY-.16&&y<=block.maxY+.11)depth=hit;
+    const horizontal=halfWidth*(2*i/(cameraRays-1)-1);
+    let depth=maxDepth,beam=maxDepth;
+    for(const vertical of samplingRows){
+      const forward=lens.cosPitch+vertical*lens.sinPitch;
+      const dx=lens.sinYaw*forward+lens.cosYaw*horizontal;
+      const dy=-lens.sinPitch+vertical*lens.cosPitch;
+      const dz=lens.cosYaw*forward-lens.sinYaw*horizontal;
+      const length=Math.hypot(dx,dy,dz);
+      const ix=length/(dx||1e-9),iy=length/(dy||1e-9),iz=length/(dz||1e-9);
+      let nearest=maxDepth,overhead=false;
+      for(const block of solids){
+        const hit=cameraRayDepth(lens,ix,iy,iz,block);
+        if(hit>=nearest)continue;
+        nearest=hit;overhead=Boolean(block.lowBeam);
+      }
+      // Only the nearest object in a pixel is visible. A beam is an overhead
+      // clearance reading, and other visible objects affect steering.
+      if(overhead)beam=Math.min(beam,nearest);
+      else depth=Math.min(depth,nearest);
     }
-    depth=Math.min(depth, (dx>0?yardLimit-x:-yardLimit-x)/dx,(dz>0?yardEnd-z:-5.7-z)/dz);
-    const beam=rayBox(x,z,dx,dz,{x:0,z:0,w:2.17,d:.34});
-    im.push({depth,beam:beam<depth?beam:maxDepth});
+    im.push({depth,beam});
   }
   const center=im.slice(9,22);
   return {rays:im,front:Math.min(...center.map(r=>r.depth)),beam:Math.min(...center.map(r=>r.beam)),
@@ -2207,7 +2274,8 @@ function tick(s,weights,dt,sharedGuide){
   }
   if(s.rockCrawl)drive=Math.min(drive,.88);
   if(responding)steering*=.72;
-  const duck=!s.drill&&(s.image.beam<1.70||(Math.abs(s.x)<1.15&&Math.abs(s.z)<.52));
+  if(!s.drill&&s.image.beam<1.48)s.duckUntil=s.time+1.25;
+  const duck=!s.drill&&s.time<s.duckUntil;
   let requestedPose=duck?.98:gravel*.53;
   if(s.drill){
     drive=clamp((.86-s.z)*1.4,-.36,.36);
@@ -2404,6 +2472,7 @@ function restoreMission(saved){
   base.nextQuestion=Math.floor(base.time/questionInterval+1)*questionInterval;
   base.image=null;base.nextFrame=0;base.ground=null;
   base.groundSpeed=Number.isFinite(base.groundSpeed)?clamp(base.groundSpeed,-1.2,3.65):null;
+  base.duckUntil=Number.isFinite(base.duckUntil)?clamp(base.duckUntil,0,base.time+1.25):0;
   base.wetLoss=Number.isFinite(base.wetLoss)?clamp(base.wetLoss,0,1):0;
   if(collision(base,base.x,base.z))return null;
   return base;
@@ -2486,11 +2555,17 @@ function updateBot(display=demo,refresh=true){
   el('speedRead').textContent='Bumps '+display.contact+' · Balance losses '+display.falls+' · Safe moves '+display.relocations;
 }
 let cameraMode=0;
+function syncCameraProjection(){
+  const lensFov=Math.min(phoneVerticalFov,2*Math.atan(Math.tan(phoneHorizontalFov/2)/camera.aspect));
+  camera.fov=cameraMode===1?THREE.MathUtils.radToDeg(lensFov):47;
+  camera.updateProjectionMatrix();
+}
 let paused=false,multiplier=1,follow=true,radius=4.8,azimuth=Math.PI,elevation=.34,orbitOffset=0;
 el('pause').onclick=()=>{paused=!paused;if(paused)yardAudio.quiet();el('pause').textContent=paused?'Resume':'Pause'};
 el('speed').onclick=()=>{multiplier=multiplier===1?4:multiplier===4?10:1;el('speed').textContent=multiplier+'× speed'};
 el('camera').onclick=()=>{
   cameraMode=(cameraMode+1)%3;follow=cameraMode!==2;
+  syncCameraProjection();
   radius=follow?4.8:59;elevation=follow?.34:.64;orbitOffset=0;
   el('camera').textContent=['Follow camera','Phone camera','Yard camera'][cameraMode];
 };
@@ -2631,7 +2706,8 @@ view.addEventListener('wheel',event=>{
 },{passive:false});
 new ResizeObserver(()=>{
   renderer.setSize(view.clientWidth,view.clientHeight,false);
-  camera.aspect=view.clientWidth/view.clientHeight;camera.updateProjectionMatrix();
+  camera.aspect=view.clientWidth/view.clientHeight;
+  syncCameraProjection();
 }).observe(view);
 refreshTraining();
 const awakeButton=el('keepAwake');
@@ -3539,10 +3615,9 @@ renderer.setAnimationLoop(now=>{
   camera.position.y=Math.max(camera.position.y,surface(camera.position.x,camera.position.z)+.7);
   camera.lookAt(target);
   if(cameraMode===1){
-    faceRig.updateWorldMatrix(true,false);
-    const lens=faceRig.localToWorld(new THREE.Vector3(0,.54,.307));
-    camera.position.copy(lens);
-    camera.lookAt(lens.x+Math.sin(cameraSubject.yaw)*4,lens.y-cameraSubject.tilt*.4,lens.z+Math.cos(cameraSubject.yaw)*4);
+    const lens=phoneCameraPose(cameraSubject);
+    camera.position.set(lens.x,lens.y,lens.z);
+    camera.lookAt(lens.x+lens.sinYaw*lens.cosPitch,lens.y-lens.sinPitch,lens.z+lens.cosYaw*lens.cosPitch);
   }
   renderer.render(scene,camera);
 });

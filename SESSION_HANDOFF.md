@@ -340,3 +340,9 @@ The map revision is `woodland-wet-v1`. It uses the same yard dimensions, waypoin
 The far woodland loop now has snow and ice with separate grip and rolling resistance. The browser draws a bounded pool of individual tire prints on snow, including prints from beginners. A short ridge trial joins the existing wet-ground and yard trials. `woodland-winter-v1` carries forward the existing controller, candidate count, and saved coordinates and waypoint, then evaluates the controller on the updated course.
 
 Beginner display numbers now stay consecutive after deletion. Internal IDs remain unique so the camera, questions, and asynchronous training stay with the original robot as its number changes. Main Gonkbot’s controller and position are independent of the beginner roster.
+
+### Offset phone camera and continuous yard — December 12, 2026
+
+Removed the Woodland Loop and Snowy Ridge signs from the continuous yard. The phone camera has one upper-right lens shared by the first-person view and the depth scan. The scan only receives returns inside its field of view, with the closest solid blocking objects farther behind it. The low gate uses camera clearance measurements. Follow and Yard cameras remain observer views for Main Gonkbot and beginners.
+
+`woodland-phone-v1` reevaluates the existing saved controller using the new sensor geometry. The winter course, tire prints, beginner numbering, and existing save keys carry forward.
