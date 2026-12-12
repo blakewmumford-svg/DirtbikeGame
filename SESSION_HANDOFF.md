@@ -318,3 +318,5 @@ The simulator supports one-question voice input using the browser speech service
 The yard view supports scrolling on phones and in full screen. Each hosted training batch now advances a simulated outing and saves a valid pose in the shared checkpoint. At startup the browser compares that pose with its local save and uses the newer valid one. Voice questions and transcripts are excluded from saved positions.
 
 The woodland course extends the yard to around 59 simulated meters and includes slopes, boulders and two creek crossings. Hosted training keeps the previously saved weights and candidate count and scores them again on the extended course. The separate beginner robot uses the original controller seeds and trains only during the active viewing session. Removing it does not affect the main controller or mission.
+
+Keep Tablet On is a saved browser preference. The toolbar shows the chosen On or Off setting, while the footer shows whether the browser has granted the actual wake lock. Other controls can request a fresh lock after fullscreen or permission changes without changing the preference. The simulator source is `gonk/simulator/index.html`.

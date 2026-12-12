@@ -32,8 +32,8 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .yard-full .layout>aside{position:static;width:auto;max-height:none;overflow:visible}
 .yard-full .badge{top:calc(var(--toolbar-height,50px) + 12px);bottom:auto}
 @media(max-width:520px){.view{height:83vh;height:83svh}.yard-full .view{height:100vh;height:100dvh}.yard-full .badge{top:auto;bottom:12px}}
-</style>
-<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-describedby="awakeState">Keep screen awake</button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="spawnBeginner">Add beginner</button> <button id="removeBeginner" hidden>Remove beginner</button> <button id="watchBeginner" aria-pressed="false" hidden>Watch beginner</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
+#awakePreference{margin-left:.3em;padding:.12em .36em;border-radius:.3em;background:#403b37;color:#e3cec0}#keepAwake[aria-pressed=true] #awakePreference{background:#2e4535;color:#c2efbd}</style>
+<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="spawnBeginner">Add beginner</button> <button id="removeBeginner" hidden>Remove beginner</button> <button id="watchBeginner" aria-pressed="false" hidden>Watch beginner</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div></header>
 <div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small>V14 QUESTIONS</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" aria-live="polite"></small><small id="awakeState" role="status"></small></footer></article><aside>
 <small>GONK'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
 <small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button><p><small id="cloudTraining">Checking GitHub training…</small></p></aside></div>
@@ -2316,10 +2316,17 @@ const wakePolicy=document.permissionsPolicy??document.featurePolicy;
 const wakeAllowed=wakePolicy?.allowsFeature?.('screen-wake-lock')!==false;
 const supportsWake=Boolean(window.isSecureContext&&navigator.wakeLock?.request&&wakeAllowed);
 const viewingStandalone=window.top===window.self;
+const tabletOnKey='gonk.tablet-on.preference.1';
 let wantsAwake=true, screenLock=null, requestingWake=false, wakeRetry=null;
+try{wantsAwake=localStorage.getItem(tabletOnKey)!=='off'}catch{}
+const awakePreference=el('awakePreference');
+function renderAwakePreference(){
+  awakeButton.setAttribute('aria-pressed',String(wantsAwake));
+  awakePreference.textContent=wantsAwake?'On':'Off';
+}
+renderAwakePreference();
 let wakeFailures=0, wakeGeneration=0, pageSuspended=false, acquiredAt=0;
 function renderWake(message,state){
-  awakeButton.setAttribute('aria-pressed',String(wantsAwake&&supportsWake));
   if(awakeState.textContent!==message)awakeState.textContent=message;
   awakeState.dataset.state=state;
 }
@@ -2347,12 +2354,16 @@ function lostWake(lock){
   if(screenLock!==lock)return;
   screenLock=null;
   if(performance.now()-acquiredAt>5000)wakeFailures=0;
-  renderWake(canHoldWake()?'Screen lock released · reconnecting':'Screen lock waits for this tab','pending');
+  renderWake(canHoldWake()?'Keep Tablet On is on · reconnecting':'Keep Tablet On is on · waiting for this tab','pending');
   retryWake();
 }
 async function syncWake(){
+  if(!wantsAwake){
+    dropWake();
+    renderWake('Normal screen timeout','off');
+    return;
+  }
   if(!supportsWake){
-    awakeButton.disabled=true;
     if(!viewingStandalone||!wakeAllowed)renderWake('Open this HTML in its own Chrome tab to keep the screen awake','blocked');
     else if(!window.isSecureContext)renderWake('Screen wake lock requires HTTPS or a local file','blocked');
     else renderWake('Screen wake lock unavailable in this browser','blocked');
@@ -2360,7 +2371,7 @@ async function syncWake(){
   }
   if(!canHoldWake()){
     dropWake();
-    renderWake(wantsAwake?'Screen lock waits for this tab':'Normal screen timeout',wantsAwake?'pending':'off');
+    renderWake('Keep Tablet On is on · waiting for this tab','pending');
     return;
   }
   if(screenLock?.released)lostWake(screenLock);
@@ -2392,6 +2403,8 @@ async function syncWake(){
 }
 awakeButton.onclick=()=>{
   wantsAwake=!wantsAwake;
+  try{localStorage.setItem(tabletOnKey,wantsAwake?'on':'off')}catch{}
+  renderAwakePreference();
   wakeFailures=0;
   syncWake();
 };
@@ -2402,9 +2415,17 @@ window.addEventListener('pagehide',()=>{pageSuspended=true;syncWake()});
 window.addEventListener('pageshow',()=>{pageSuspended=false;syncWake()});
 document.addEventListener('freeze',()=>{pageSuspended=true;syncWake()});
 document.addEventListener('resume',()=>{pageSuspended=false;syncWake()});
-if(supportsWake)document.addEventListener('pointerdown',event=>{
-  if(!event.target.closest('#keepAwake')&&canHoldWake()&&!screenLock)syncWake();
-},{passive:true});
+if(supportsWake){
+  // Toolbar clicks can coincide with permission dialogs and fullscreen changes.
+  // They may reacquire the lock, but never change the user's preference.
+  document.addEventListener('click',event=>{
+    if(event.target.closest('#keepAwake'))return;
+    if(canHoldWake())syncWake();
+  },{passive:true});
+  setInterval(()=>{
+    if(canHoldWake()&&(!screenLock||screenLock.released)&&wakeRetry===null)syncWake();
+  },8000);
+}
 syncWake();
 
 const yardAudio=(()=>{
