@@ -8,4 +8,4 @@ To publish automatically from local file saves, run `node scripts/watch-gonk-pub
 
 Tap **Ask GONK**, then **Talk**, in Chrome to ask one spoken question. The browser may use its speech recognition service. The simulator sends no question audio or transcript to GitHub.
 
-GitHub Actions trains the simulated controller every 30 minutes and publishes its saved progress with the simulator. Each run evaluates up to 60 candidates and stores the best score and settings in `training.json`. GitHub can delay scheduled runs. The simulator also keeps separate local training progress in browser storage.
+GitHub Actions trains the simulated controller every 30 minutes and publishes its saved progress with the simulator. Each run evaluates up to 60 candidates and stores the best score and settings in `training.json`. Each run also advances and saves a simulated yard position. On open, the page can resume from the newer GitHub run or its last saved device position. GitHub can delay scheduled runs. The simulator also keeps separate local training progress in browser storage.

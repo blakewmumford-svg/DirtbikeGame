@@ -314,3 +314,5 @@ The latest 3D simulator lives at `gonk/simulator/index.html` and is published by
 
 
 The simulator supports one-question voice input using the browser speech service. Pages runs simulated controller training every 30 minutes and saves the checkpoint as `gonk/simulator/training.json`. `node scripts/train-gonk.mjs 4` runs a short local batch using the same world and evaluator without WebGL. The save watcher can fast-forward training-only changes while preserving local simulator edits.
+
+The yard view supports scrolling on phones and in full screen. Each hosted training batch now advances a simulated outing and saves a valid pose in the shared checkpoint. At startup the browser compares that pose with its local save and uses the newer valid one. Voice questions and transcripts are excluded from saved positions.

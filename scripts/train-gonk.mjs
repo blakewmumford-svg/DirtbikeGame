@@ -39,7 +39,7 @@ const weights = saved?.state?.weights;
 const valid = Array.isArray(weights) && weights.length === fresh.weights.length && weights.every(Number.isFinite);
 vm.trainingState = valid && saved.schema === 1 && saved.model === model
   ? saved.state
-  : { ...fresh, weights: valid ? weights : fresh.weights };
+  : { ...fresh, round:valid&&Number.isSafeInteger(saved.state.round)?saved.state.round:0, weights:valid?weights:fresh.weights };
 
 const start = performance.now();
 for (let i = 0; i < limit; i++) {
@@ -50,7 +50,10 @@ const state = vm.trainingState;
 if (!Number.isSafeInteger(state.round) || state.round < 1 || !Number.isFinite(state.score)) {
   throw Error('Training did not produce a usable checkpoint.');
 }
+vm.hostedMission = saved?.mission ?? null;
+const mission = runInContext('advanceHostedMission(hostedMission, trainingState.weights)', vm);
+if (!mission) throw Error('Training produced no usable yard position.');
 writeFileSync(checkpoint, JSON.stringify({
-  schema: 1, model, trainedAt: new Date().toISOString(), state
+  schema: 1, model, trainedAt: new Date().toISOString(), state, mission
 }, null, 2) + '\n');
 console.log('Saved candidate ' + state.round + ' with best score ' + state.score.toFixed(2));
