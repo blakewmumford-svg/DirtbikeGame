@@ -59,6 +59,7 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 <button id="watchMain" type="button" aria-pressed="true">Main Gonkbot</button>
 <button id="spawnBeginner" type="button">Create beginner</button>
 <button id="showSavedRobots" type="button" aria-haspopup="dialog">Saved Robots</button>
+<button id="deleteAllBeginnersTop" type="button" aria-haspopup="dialog">Delete all beginner robots</button>
 </div>
 <div id="beginnerList"></div>
 </section></header>
@@ -4084,10 +4085,17 @@ function showDeleteConfirmation(show){
   el('deleteAllConfirmation').hidden=!show;
   el('deleteAllMessage').hidden=true;
 }
-el('deleteAllBeginners').onclick=()=>{
+function openDeleteConfirmation(){
+  const savedRobots=el('savedRobots');
+  if(!savedRobots.open){
+    renderSavedRobots();
+    savedRobots.showModal();
+  }
   showDeleteConfirmation(true);
   el('cancelDeleteAll').focus();
-};
+}
+el('deleteAllBeginnersTop').onclick=openDeleteConfirmation;
+el('deleteAllBeginners').onclick=openDeleteConfirmation;
 el('cancelDeleteAll').onclick=()=>{
   showDeleteConfirmation(false);
   el('deleteAllBeginners').focus();

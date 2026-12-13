@@ -384,3 +384,5 @@ Balance Test preserves Main Gonkbot’s deck height when interpolating between f
 Beginner robots now start temporary. A 650 ms hold on **Hold Save** stores the current controller and yard position, then assigns the robot a GitHub training slot if available. Temporary robots can be deleted directly from their cards. Existing saved robots remain in **Saved Robots**, which also handles their deletion.
 
 **Saved Robots → Delete all beginners** clears the browser’s saved beginner records and removes every current beginner, including temporary robots. It leaves Main Gonkbot, his saved controller and position, and the main platform in Balance Test intact.
+
+**Delete all beginner robots** is also available in the top robot toolbar. It opens the existing confirmation directly.
