@@ -364,3 +364,7 @@ The learning simulator now also shows V15’s cat mouth on Main Gonkbot and the 
 ### Overnight training status — December 13, 2026
 
 GitHub Actions still schedules training at minutes 17 and 47 every hour. Its actual start times can be delayed or skipped. The hosted trainer now raises the target after a gap, up to four batches and within its existing four-minute compute budget. It records the number completed in the checkpoint. The simulator training panel shows GitHub’s total, the last saved time in the device’s timezone, and how many candidates the last batch added.
+
+### Immediate fall recovery — December 13, 2026
+
+Main Gonkbot and beginners reset upright on the next 32 ms simulation step after a fall. The simulator records falls and impact, then tries the same spot, a nearby clear pose, and finally a clear workshop start pad. The drill and saved controller continue. The browser and GitHub trainers share the change under `woodland-quick-reset-v1`.

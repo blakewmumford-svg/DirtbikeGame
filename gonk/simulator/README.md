@@ -27,3 +27,5 @@ Boulder contacts and phone depth readings use the visible faceted rock shapes. *
 **Step Practice** starts GONK in a separate lane with staggered wheel bumps, a ramp up to three low step-downs, and two low crossing beams. The trainer evaluates straight and slightly angled starts in this lane and rewards reaching the end.
 
 Check the **GitHub training** readout for the total candidates, the last saved time in your timezone, and how many candidates that batch added. The device can be off while GitHub trains.
+
+After a fall, GONK gets upright on the next simulation step and continues the current activity. When blocked, he uses a nearby clear spot or a clear workshop start pad. Falls still count during training.
