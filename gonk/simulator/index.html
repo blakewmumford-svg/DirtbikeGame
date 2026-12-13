@@ -65,6 +65,13 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 <dialog id="savedRobots" aria-labelledby="savedRobotsTitle">
 <div class="row"><h2 id="savedRobotsTitle">Saved Robots</h2><form method="dialog"><button>Close</button></form></div>
 <p><small>Hold Save on a beginner’s card to keep it in this browser and assign an available GitHub training slot.</small></p>
+<button id="deleteAllBeginners" type="button">Delete all beginners</button>
+<div id="deleteAllConfirmation" hidden>
+<p>Delete every saved and temporary beginner on this browser?</p>
+<button id="confirmDeleteAll" type="button">Yes, delete all beginners</button>
+<button id="cancelDeleteAll" type="button">Cancel</button>
+<p id="deleteAllMessage" role="status" hidden></p>
+</div>
 <ul id="savedRobotList"></ul>
 </dialog>
 <div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small id="questionRobot">Main Gonkbot</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><a id="lookupLink" href="../v15/" target="_blank" rel="noopener" hidden>Open GONK V15</a><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" role="status"></small><small id="awakeState" role="status"></small></footer></article><aside>
@@ -3809,7 +3816,7 @@ function keepBeginner(bot){
   el('beginnerState').textContent=bot.name+' saved.';
   return true;
 }
-function removeBeginner(id,erase=true){
+function removeBeginner(id,erase=true,refresh=true){
   const bot=beginners.get(id);
   if(!bot)return;
   if(erase&&bot.storageKey){
@@ -3823,7 +3830,7 @@ function removeBeginner(id,erase=true){
   if(balanceSession){
     balanceSession.slots.delete(id);
     balanceSession.originals.delete(id);
-    rebuildBalancePlatforms();
+    if(refresh)rebuildBalancePlatforms();
   }
   scene.remove(bot.rig);
   bot.shell.dispose();
@@ -3831,9 +3838,26 @@ function removeBeginner(id,erase=true){
   bot.nameplate.material.map.dispose();
   bot.nameplate.material.dispose();
   bot.card.remove();
-  renumberBeginners();
-  if(el('savedRobots').open)renderSavedRobots();
-  el('beginnerState').textContent=bot.name+' deleted.';
+  if(refresh){
+    renumberBeginners();
+    if(el('savedRobots').open)renderSavedRobots();
+    el('beginnerState').textContent=bot.name+' deleted.';
+  }
+}
+function deleteAllBeginners(){
+  try{
+    const savedKeys=Object.keys(localStorage).filter(key=>key.startsWith(beginnerSavePrefix));
+    for(const key of savedKeys)localStorage.removeItem(key);
+  }catch{
+    el('deleteAllMessage').textContent='Browser storage could not delete all saved beginners.';
+    el('deleteAllMessage').hidden=false;
+    return false;
+  }
+  for(const id of [...beginners.keys()])removeBeginner(id,false,false);
+  if(balanceSession)rebuildBalancePlatforms();
+  renderSavedRobots();
+  el('beginnerState').textContent='All beginners deleted. Main Gonkbot is still here.';
+  return true;
 }
 function watchRobot(id){
   const bot=beginners.get(id);
@@ -4055,6 +4079,23 @@ function requestBeginnerTraining(){
   beginnerTrainingClock=0;
 }
 el('spawnBeginner').onclick=()=>addBeginner();
+function showDeleteConfirmation(show){
+  el('deleteAllBeginners').hidden=show;
+  el('deleteAllConfirmation').hidden=!show;
+  el('deleteAllMessage').hidden=true;
+}
+el('deleteAllBeginners').onclick=()=>{
+  showDeleteConfirmation(true);
+  el('cancelDeleteAll').focus();
+};
+el('cancelDeleteAll').onclick=()=>{
+  showDeleteConfirmation(false);
+  el('deleteAllBeginners').focus();
+};
+el('confirmDeleteAll').onclick=()=>{
+  if(deleteAllBeginners())el('savedRobots').close();
+};
+el('savedRobots').addEventListener('close',()=>showDeleteConfirmation(false));
 el('showSavedRobots').onclick=()=>{
   renderSavedRobots();
   el('savedRobots').showModal();
