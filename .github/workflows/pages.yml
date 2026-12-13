@@ -27,7 +27,7 @@ jobs:
       contents: write
       pages: write
       id-token: write
-    timeout-minutes: 12
+    timeout-minutes: 18
     runs-on: ubuntu-latest
     environment:
       name: github-pages

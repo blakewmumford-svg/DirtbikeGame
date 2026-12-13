@@ -374,3 +374,9 @@ The simulator shows **Open GONK V15** beside answers that need a lookup. The lin
 ### Balance Test — December 13, 2026
 
 The Balance Test gives each live robot an individual platform and tracks a 20-second streak. The 25/50/100 beginner cases were verified at 26/51/101 unique platforms, including Main Gonkbot. Fell-off attempts restart on their own pad. The saved yard and active controller persist when entering or exiting the drill. The quick overview uses instanced models for distant beginners. The browser worker and hosted trainer evaluate the platform scenario under `woodland-balance-v1`.
+
+### Saved beginners and Balance Test fixes — December 13, 2026
+
+Beginner cards now watch robots. **Saved Robots** is the deletion surface and shows creation dates, ages, longest kept, and hosted candidate counts. Beginners are saved on creation and reload from browser storage with their local training and latest valid yard pose. A GitHub training pool rotates through 100 independent beginner slots. A saved robot checks its assigned slot for newer candidates and only adopts a stronger controller. The private roster is stored per browser and GitHub publishes the slot checkpoints.
+
+Balance Test preserves Main Gonkbot’s deck height when interpolating between frames. The test checks both wheel footprints against the exact deck dimensions and shows the matching outline with **Show hitboxes**. Distant beginners retain their screen, eyes, mouth, legs, and wheels using instanced geometry. The model revision is `woodland-saved-robots-v1`.

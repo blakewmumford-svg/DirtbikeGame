@@ -38,15 +38,32 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .robot-controls button[aria-pressed=true]{border-color:#bed383;color:#d9edb4}
 #beginnerList{display:flex;gap:6px;min-width:0;overflow-x:auto;padding:1px 2px 4px}
 .beginner-card{display:grid;gap:4px;flex:none;text-align:center}
-.beginner-card button:first-child{color:#ffd19d}
+.beginner-card strong{color:#ffd19d;font-size:.82rem;padding:3px 8px}
+.robot-actions{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
+@media(max-width:520px){.robot-controls{flex-wrap:wrap}.robot-actions,#beginnerList{max-width:100%}}
+#savedRobots{color:#edf1e0;background:#19211a;border:1px solid #687568;border-radius:12px;width:min(520px,calc(100% - 24px));max-height:82vh;padding:16px}
+#savedRobots::backdrop{background:#090d0ac7}
+#savedRobots h2{margin:0;font-size:1.1rem}
+#savedRobots p{margin:8px 0}
+#savedRobotList{list-style:none;padding:0;margin:0}
+#savedRobotList li{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #364738;padding:8px 0}
+#savedRobotList small{display:block;margin-top:3px}
 @media(max-width:520px){.yard-full .robot-controls button{min-height:36px}}
 #awakePreference{margin-left:.3em;padding:.12em .36em;border-radius:.3em;background:#403b37;color:#e3cec0}#keepAwake[aria-pressed=true] #awakePreference{background:#2e4535;color:#c2efbd}</style>
 <main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="stepPractice">Step Practice</button> <button id="balanceTest" aria-pressed="false">Balance Test</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
 <section class="robot-controls" aria-label="Robots">
+<div class="robot-actions">
 <button id="watchMain" type="button" aria-pressed="true">Main Gonkbot</button>
 <button id="spawnBeginner" type="button">Create beginner</button>
+<button id="showSavedRobots" type="button" aria-haspopup="dialog">Saved Robots</button>
+</div>
 <div id="beginnerList"></div>
 </section></header>
+<dialog id="savedRobots" aria-labelledby="savedRobotsTitle">
+<div class="row"><h2 id="savedRobotsTitle">Saved Robots</h2><form method="dialog"><button>Close</button></form></div>
+<p><small>Beginners are saved on this browser. Their GitHub training slots keep testing controllers while you’re away.</small></p>
+<ul id="savedRobotList"></ul>
+</dialog>
 <div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small id="questionRobot">Main Gonkbot</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><a id="lookupLink" href="../v15/" target="_blank" rel="noopener" hidden>Open GONK V15</a><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" role="status"></small><small id="awakeState" role="status"></small></footer></article><aside>
 <small>MAIN GONKBOT'S CURRENT ACTIVITY</small><h2 id="intent"></h2><div class="row"><label>Guide distance</label><output id="gap"></output></div><div class="row"><label>Gyro pitch rate</label><output id="gyro"></output></div><div class="row"><label>Camera depth</label><output id="depth"></output></div><canvas id="scan" width="310" height="27" aria-label="Simulated phone camera obstacle depth"></canvas><hr>
 <small>WHEEL CONTACT HEIGHTS</small><div id="contacts" class="row"></div><div class="row"><label>Left / right surface</label><output id="treadSurface"></output></div><div class="row"><label>Ground speed</label><output id="groundSpeed"></output></div><small id="levelState"></small><hr><small>SERVO ANGLES</small><div id="servos"></div><div class="row"><small>Wheel motors L / R</small><output id="motors"></output></div><hr><small>GRAPPLE</small><div id="grapple"></div><hr><small>CONTROLLER TRAINING</small><div class="row">Candidates <output id="tested"></output></div><div class="row">Starting score <output id="baseline"></output></div><div class="row">Best score <output id="best"></output></div><button id="train">Fast train</button><p><small id="cloudTraining">Checking GitHub training…</small><br><small><time id="cloudTrainedAt"></time><span id="cloudBatch"></span></small></p></aside></div>
@@ -63,8 +80,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-balance-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1'];
+const mapRevision='woodland-saved-robots-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1','woodland-balance-v1'];
 const phoneLens={x:.235,y:.478,z:.299};
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
@@ -219,6 +236,7 @@ const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,dri
 const storeKey='gonk.crawler.training.1';
 const balanceDeck={width:1.32,length:1.52,height:.48};
 const balanceGoal=20;
+const beginnerTrainingSlots=100;
 const evaluationTrials=[
   {seed:106,weight:.23},{seed:383,weight:.23},{seed:887,weight:.23},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
@@ -825,6 +843,12 @@ function startBalance(s,x,z){
   s.tilt=.055;
   return s;
 }
+function platformSupports(s){
+  const sin=Math.abs(Math.sin(s.yaw)),cos=Math.abs(Math.cos(s.yaw));
+  const halfAxle=.441+.069, halfTread=.147;
+  return Math.abs(s.x-s.balance.x)+halfAxle*cos+halfTread*sin<=balanceDeck.width/2
+    &&Math.abs(s.z-s.balance.z)+halfAxle*sin+halfTread*cos<=balanceDeck.length/2;
+}
 function tickBalance(s,weights,dt){
   const pad=s.balance;
   pad.attempt+=dt;
@@ -842,10 +866,10 @@ function tickBalance(s,weights,dt){
   s.pitchRate+=(12.5*Math.sin(s.tilt)-2.55*(s.motor-previousSpeed)/dt-1.55*s.pitchRate+nudge)*dt;
   s.tilt+=s.pitchRate*dt;
   s.z+=s.motor*dt;
-  if(Math.abs(s.z-pad.z)>balanceDeck.length/2-.12||Math.abs(s.tilt)>.72){
+  if(!platformSupports(s)||Math.abs(s.tilt)>.72){
     // A failed attempt starts again on the same platform.
     s.falls++;s.relocations++;
-    s.z=pad.z;
+    s.x=pad.x;s.z=pad.z;s.yaw=0;
     s.tilt=s.pitchRate=s.imuPitch=s.gyro=s.motor=0;
     pad.streak=pad.attempt=0;
   }else{
@@ -1067,8 +1091,8 @@ function scoreTrial(weights,trial){
 }
 const averageScore=weights=>evaluationTrials.reduce((total,trial)=>total+scoreTrial(weights,trial),0);
 const ranges=[[.15,2.0],[.40,4.2],[0,2.4],[.15,1],[0,.58],[.35,2.65],[3.0,22],[.35,5.5],[.35,1.35]];
-function mutateWeights(weights,round){
-  const random=seeded(2901+round*2029);
+function mutateWeights(weights,round,lineage=0){
+  const random=seeded(2901+round*2029+lineage*104729);
   const scale=round%9===0?.85:round%5===0?.42:round%3===0?.20:.10;
   return weights.map((weight,i)=>{
     const [lo,hi]=ranges[i];
@@ -1082,7 +1106,7 @@ function commitCandidate(state,candidate,measured){
 }
 function evaluateCandidate(state){
   if(state.score===null){state.score=averageScore(state.weights);state.initial=state.score}
-  const candidate=mutateWeights(state.weights,state.round+1);
+  const candidate=mutateWeights(state.weights,state.round+1,state.lineage);
   return commitCandidate(state,candidate,averageScore(candidate));
 }
 
@@ -1301,8 +1325,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-balance-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1'];
+const mapRevision='woodland-saved-robots-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1','woodland-balance-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1696,6 +1720,7 @@ const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,dri
 const storeKey='gonk.crawler.training.1';
 const balanceDeck={width:1.32,length:1.52,height:.48};
 const balanceGoal=20;
+const beginnerTrainingSlots=100;
 const evaluationTrials=[
   {seed:106,weight:.23},{seed:383,weight:.23},{seed:887,weight:.23},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
@@ -2472,6 +2497,12 @@ function startBalance(s,x,z){
   s.tilt=.055;
   return s;
 }
+function platformSupports(s){
+  const sin=Math.abs(Math.sin(s.yaw)),cos=Math.abs(Math.cos(s.yaw));
+  const halfAxle=.441+.069, halfTread=.147;
+  return Math.abs(s.x-s.balance.x)+halfAxle*cos+halfTread*sin<=balanceDeck.width/2
+    &&Math.abs(s.z-s.balance.z)+halfAxle*sin+halfTread*cos<=balanceDeck.length/2;
+}
 function tickBalance(s,weights,dt){
   const pad=s.balance;
   pad.attempt+=dt;
@@ -2489,10 +2520,10 @@ function tickBalance(s,weights,dt){
   s.pitchRate+=(12.5*Math.sin(s.tilt)-2.55*(s.motor-previousSpeed)/dt-1.55*s.pitchRate+nudge)*dt;
   s.tilt+=s.pitchRate*dt;
   s.z+=s.motor*dt;
-  if(Math.abs(s.z-pad.z)>balanceDeck.length/2-.12||Math.abs(s.tilt)>.72){
+  if(!platformSupports(s)||Math.abs(s.tilt)>.72){
     // A failed attempt starts again on the same platform.
     s.falls++;s.relocations++;
-    s.z=pad.z;
+    s.x=pad.x;s.z=pad.z;s.yaw=0;
     s.tilt=s.pitchRate=s.imuPitch=s.gyro=s.motor=0;
     pad.streak=pad.attempt=0;
   }else{
@@ -2717,8 +2748,8 @@ function scoreTrial(weights,trial){
 }
 const averageScore=weights=>evaluationTrials.reduce((total,trial)=>total+scoreTrial(weights,trial),0);
 const ranges=[[.15,2.0],[.40,4.2],[0,2.4],[.15,1],[0,.58],[.35,2.65],[3.0,22],[.35,5.5],[.35,1.35]];
-function mutateWeights(weights,round){
-  const random=seeded(2901+round*2029);
+function mutateWeights(weights,round,lineage=0){
+  const random=seeded(2901+round*2029+lineage*104729);
   const scale=round%9===0?.85:round%5===0?.42:round%3===0?.20:.10;
   return weights.map((weight,i)=>{
     const [lo,hi]=ranges[i];
@@ -2732,7 +2763,7 @@ function commitCandidate(state,candidate,measured){
 }
 function evaluateCandidate(state){
   if(state.score===null){state.score=averageScore(state.weights);state.initial=state.score}
-  const candidate=mutateWeights(state.weights,state.round+1);
+  const candidate=mutateWeights(state.weights,state.round+1,state.lineage);
   return commitCandidate(state,candidate,averageScore(candidate));
 }
 function refreshTraining(){
@@ -2964,7 +2995,7 @@ async function scoreInSlices(weights){
 }
 async function trainInSlices(state,job){
   if(state.score===null){state.score=await scoreInSlices(state.weights);state.initial=state.score}
-  const candidate=mutateWeights(state.weights,state.round+1);
+  const candidate=mutateWeights(state.weights,state.round+1,state.lineage);
   finishTraining(commitCandidate(state,candidate,await scoreInSlices(candidate)),job);
 }
 function finishTraining(result,job){
@@ -3528,6 +3559,7 @@ async function refreshCloudTraining(){
       ||!Number.isFinite(state.score)||!Number.isFinite(state.initial)
       ||state.weights?.length!==ranges.length||!state.weights.every(Number.isFinite))throw Error('Invalid checkpoint');
     cloudCheckpoint=checkpoint;
+    for(const bot of beginners.values())syncBeginnerTraining(bot);
     el('cloudTraining').textContent='GitHub training · '+state.round.toLocaleString()+' candidates tested';
     const savedAt=el('cloudTrainedAt');
     const trainedAt=new Date(Date.parse(checkpoint.trainedAt));
@@ -3623,8 +3655,6 @@ function renumberBeginners(){
     if(bot.name===name)continue;
     bot.name=name;
     bot.nameLabel.nodeValue=name;
-    bot.remove.setAttribute('aria-label','Delete '+name);
-    bot.remove.title='Delete '+name;
     bot.watch.setAttribute('aria-label','Go to '+name);
     const map=bot.nameplate.material.map, canvas=map.image;
     paintSign(canvas.getContext('2d'),canvas.width,canvas.height,name,beginnerInk,beginnerSignBackground);
@@ -3633,17 +3663,25 @@ function renumberBeginners(){
   const watched=beginners.get(watchedBeginner);
   if(watched)el('questionRobot').textContent=watched.name;
 }
-function addBeginner(){
-  const id=beginnerSerial+1, seed=4107+id*77;
+function addBeginner(saved=null){
+  const id=beginnerSerial+1, seed=saved?.seed??4107+id*77;
   const yardMain=balanceSession?.main??demo;
-  const state=makeBeginnerState(seed,yardMain);
-  const occupied=balanceSession?balanceSession.originals.values():Array.from(beginners.values(),bot=>bot.state);
-  const spawn=findBeginnerSpawn(state,[yardMain,...occupied]);
-  if(!spawn){
-    el('beginnerState').textContent='No space near Main Gonkbot. Try a wider spot.';
-    return;
+  const restored=saved?.mission&&restoreMission(saved.mission);
+  const state=restored||makeBeginnerState(seed,yardMain);
+  if(!restored){
+    const occupied=balanceSession?balanceSession.originals.values():Array.from(beginners.values(),bot=>bot.state);
+    const spawn=findBeginnerSpawn(state,[yardMain,...occupied]);
+    if(!spawn&&!saved){
+      el('beginnerState').textContent='No space near Main Gonkbot. Try a wider spot.';
+      return;
+    }
+    if(spawn)Object.assign(state,spawn);
   }
-  Object.assign(state,spawn,{drill:false});
+  state.drill=false;state.nextQuestion=Infinity;
+  const slot=saved?saved.slot:nextTrainingSlot();
+  const storageKey=saved?.key??beginnerSavePrefix+crypto.randomUUID();
+  const createdAt=saved?.createdAt??Date.now();
+  const controller=beginnerController(saved?.training,slot??id);
   if(demo.questionPending)queueQuestion(state,demo.question,demo.questionText);
   const rig=rover.clone(true);
   const original=[],copy=[];
@@ -3659,29 +3697,26 @@ function addBeginner(){
   scene.add(rig);
   const card=document.createElement('div');
   card.className='beginner-card';
-  const remove=document.createElement('button'), watch=document.createElement('button');
+  const label=document.createElement('strong'), watch=document.createElement('button');
   const stats=document.createElement('small');
-  remove.type=watch.type='button';
-  const deleteMark=document.createElement('span');
-  deleteMark.setAttribute('aria-hidden','true');
-  deleteMark.textContent=' ×';
+  watch.type='button';
   const nameLabel=document.createTextNode(name);
-  remove.append(nameLabel,deleteMark);
-  remove.setAttribute('aria-label','Delete '+name);
-  remove.title='Delete '+name;
-  remove.onclick=()=>removeBeginner(id);
+  label.append(nameLabel);
   watch.textContent='Go to that one';
   watch.setAttribute('aria-label','Go to '+name);
   watch.setAttribute('aria-pressed','false');
   watch.onclick=()=>watchRobot(id);
-  card.append(remove,watch,stats);
+  card.append(label,watch,stats);
   el('beginnerList').append(card);
   el('beginnerList').scrollLeft=el('beginnerList').scrollWidth;
   beginnerSerial=id;
   const bot={
-    id,seed,name,state,questions:[],training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
+    id,seed,name,state,questions:[],training:controller,rig,copiedChassis,pivot:counterpart(balancePivot),
+    storageKey,createdAt,slot,cloudTests:saved?.cloudTests??0,
+    cloudRound:saved?saved.cloudRound:cloudCheckpoint?.beginners?.slots?.[slot]?.round??null,
+    lastMission:saved?.mission??null,
     legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
-    eyes:eyes.map(counterpart),mouth:counterpart(catMouth),shell,nameplate,card,nameLabel,remove,watch,stats
+    eyes:eyes.map(counterpart),mouth:counterpart(catMouth),shell,nameplate,card,nameLabel,watch,stats
   };
   beginners.set(id,bot);
   if(balanceSession){
@@ -3689,12 +3724,21 @@ function addBeginner(){
     bot.state=placeOnPlatform(id,bot.state,bot.seed);
     rebuildBalancePlatforms();
   }
-  el('beginnerState').textContent=name+' created.';
+  if(!saved){
+    if(saveBeginner(bot,true))el('beginnerState').textContent=name+' saved.';
+  }
+  syncBeginnerTraining(bot);
   renderBeginner(bot,true);
 }
-function removeBeginner(id){
+function removeBeginner(id,erase=true){
   const bot=beginners.get(id);
   if(!bot)return;
+  if(erase){
+    try{localStorage.removeItem(bot.storageKey)}catch{
+      el('beginnerState').textContent='Could not delete this robot from browser storage.';
+      return;
+    }
+  }
   if(watchedBeginner===id)watchRobot(null);
   beginners.delete(id);
   if(balanceSession){
@@ -3709,7 +3753,7 @@ function removeBeginner(id){
   bot.nameplate.material.dispose();
   bot.card.remove();
   renumberBeginners();
-  el('spawnBeginner').focus({preventScroll:true});
+  if(el('savedRobots').open)renderSavedRobots();
   el('beginnerState').textContent=bot.name+' deleted.';
 }
 function watchRobot(id){
@@ -3744,12 +3788,17 @@ const balanceArena=new THREE.Group();
 scene.add(balanceArena);
 const deckGeometry=new THREE.BoxGeometry(balanceDeck.width,.18,balanceDeck.length);
 const deckMaterial=mat(0x608c91,.88);
-const overviewBody=new THREE.BoxGeometry(.68,.58,.45);
-overviewBody.translate(0,.66,0);
-const overviewWheel=new THREE.CylinderGeometry(.166,.166,.13,10);
+const overviewWheel=new THREE.CylinderGeometry(.166,.166,.13,12);
 overviewWheel.rotateZ(Math.PI/2);
-const overviewShellMaterial=mat(0xb59b6e,.80), overviewTireMaterial=mat(0x292c2a,.98);
-const balanceMatrix=new THREE.Matrix4();
+const overviewParts=[
+  {geometry:new THREE.BoxGeometry(.69,.63,.475),material:mat(0xbd985c,.50,.27),positions:[[0,.32,0]],tilts:true},
+  {geometry:new THREE.BoxGeometry(.56,.25,.014),material:screen,positions:[[0,.387,.267]],tilts:true},
+  {geometry:new THREE.BoxGeometry(.062,.106,.006),material:pixel,positions:[[-.105,.398,.277],[.105,.398,.277]],tilts:true,eyes:true},
+  {geometry:catMouth.geometry,material:catMouth.material,positions:[[0,.316,.276]],tilts:true,mouth:true},
+  {geometry:new THREE.BoxGeometry(.074,.36,.080),material:mat(0x666e70,.48,.45),positions:[[-.365,-.17,0],[.365,-.17,0]],tilts:true},
+  {geometry:overviewWheel,material:mat(0x292c2a,.98),positions:[[-.441,.166,0],[.441,.166,0]]}
+];
+const balanceMatrix=new THREE.Matrix4(),overviewPose=new THREE.Object3D();
 const gymPosition=index=>({x:(index%11-5)*2.05,z:68+Math.floor(index/11)*2.12});
 function placeOnPlatform(id,previous,seed){
   const occupied=new Set(balanceSession.slots.values());
@@ -3776,19 +3825,25 @@ function rebuildBalancePlatforms(){
   }
   const count=balanceSession.slots.size;
   const decks=new THREE.InstancedMesh(deckGeometry,deckMaterial,count);
-  decks.frustumCulled=false;
+  const outlines=new THREE.InstancedMesh(deckGeometry,debugMaterial,count);
+  decks.frustumCulled=outlines.frustumCulled=false;
   let i=0;
   for(const slot of balanceSession.slots.values()){
     const {x,z}=gymPosition(slot);
-    decks.setMatrixAt(i++,balanceMatrix.makeTranslation(x,balanceDeck.height-.09,z));
+    balanceMatrix.makeTranslation(x,balanceDeck.height-.09,z);
+    decks.setMatrixAt(i,balanceMatrix);outlines.setMatrixAt(i++,balanceMatrix);
   }
-  decks.instanceMatrix.needsUpdate=true;
-  const bodies=new THREE.InstancedMesh(overviewBody,overviewShellMaterial,Math.max(1,count-1));
-  const wheels=new THREE.InstancedMesh(overviewWheel,overviewTireMaterial,Math.max(2,2*(count-1)));
-  bodies.frustumCulled=wheels.frustumCulled=false;
-  bodies.count=wheels.count=0;
-  balanceArena.add(decks,bodies,wheels);
-  balanceSession.bodies=bodies;balanceSession.wheels=wheels;
+  decks.instanceMatrix.needsUpdate=outlines.instanceMatrix.needsUpdate=true;
+  balanceSession.outlines=outlines;
+  outlines.visible=hitboxView.visible;
+  balanceArena.add(decks,outlines);
+  balanceSession.overview=overviewParts.map(part=>{
+    const mesh=new THREE.InstancedMesh(part.geometry,part.material,Math.max(1,count-1)*part.positions.length);
+    mesh.frustumCulled=false;
+    mesh.count=0;
+    balanceArena.add(mesh);
+    return mesh;
+  });
 }
 function balanceReadout(state){
   const {streak,best}=state.balance;
@@ -3797,7 +3852,7 @@ function balanceReadout(state){
 }
 function refreshBeginnerStats(bot){
   const activity=bot.state.balance?balanceReadout(bot.state):bot.state.falls+' falls';
-  bot.stats.textContent=bot.training.round+' tested · '+activity;
+  bot.stats.textContent=(bot.training.round+bot.cloudTests)+' tested · '+activity;
 }
 function enterBalanceTest(){
   saveLocalMission();
@@ -3842,21 +3897,30 @@ function leaveBalanceTest(){
 el('balanceTest').onclick=()=>balanceSession?leaveBalanceTest():enterBalanceTest();
 
 function renderBalanceOverview(subject){
-  const {bodies,wheels}=balanceSession;
-  let count=0;
+  balanceSession.outlines.visible=hitboxView.visible;
+  const meshes=balanceSession.overview;
+  for(const mesh of meshes)mesh.count=0;
   for(const bot of beginners.values()){
     const {state,rig}=bot;
     rig.visible=bot.id===watchedBeginner||(follow&&Math.hypot(state.x-subject.x,state.z-subject.z)<5);
     if(rig.visible)continue;
-    const bodyY=balanceDeck.height;
-    bodies.setMatrixAt(count,balanceMatrix.makeRotationX(state.tilt).setPosition(state.x,bodyY,state.z));
-    for(const [i,side] of [-1,1].entries()){
-      wheels.setMatrixAt(2*count+i,balanceMatrix.makeTranslation(state.x+side*.441,bodyY+.166,state.z));
+    const height=solveLegs(state.ground,state.tilt,state.crouch).height;
+    const sin=Math.sin(state.tilt),cos=Math.cos(state.tilt);
+    for(const [index,part] of overviewParts.entries()){
+      const mesh=meshes[index];
+      for(const [x,y,z] of part.positions){
+        const localY=part.tilts?height+y:y;
+        overviewPose.position.set(state.x+x,balanceDeck.height+(part.tilts?.166+localY*cos-z*sin:localY),
+          state.z+(part.tilts?localY*sin+z*cos:z));
+        overviewPose.rotation.set(part.tilts?state.tilt:0,0,0);
+        if(part.mouth)setMouthMood(overviewPose,state.responseMood);
+        overviewPose.scale.y=part.eyes&&state.time%4.9<.12?.18:1;
+        overviewPose.updateMatrix();
+        mesh.setMatrixAt(mesh.count++,overviewPose.matrix);
+      }
     }
-    count++;
   }
-  bodies.count=count;wheels.count=count*2;
-  bodies.instanceMatrix.needsUpdate=wheels.instanceMatrix.needsUpdate=true;
+  for(const mesh of meshes)mesh.instanceMatrix.needsUpdate=true;
 }
 
 function updateQuestionPanel(display,watchingMain){
@@ -3889,7 +3953,7 @@ function finishBeginnerTraining(result,id){
   if(beginnerTrainingJob!==id)return;
   beginnerTrainingJob=null;
   const bot=beginners.get(id);
-  if(bot)bot.training=result;
+  if(bot){bot.training=result;syncBeginnerTraining(bot);saveBeginner(bot)}
 }
 async function trainBeginnerInSlices(state,id){
   if(state.score===null){state.score=await scoreInSlices(state.weights);state.initial=state.score}
@@ -3897,7 +3961,7 @@ async function trainBeginnerInSlices(state,id){
     finishBeginnerTraining(state,id);
     return;
   }
-  const candidate=mutateWeights(state.weights,state.round+1);
+  const candidate=mutateWeights(state.weights,state.round+1,state.lineage);
   finishBeginnerTraining(commitCandidate(state,candidate,await scoreInSlices(candidate)),id);
 }
 function requestBeginnerTraining(){
@@ -3911,8 +3975,139 @@ function requestBeginnerTraining(){
   else trainBeginnerInSlices(state,bot.id);
   beginnerTrainingClock=0;
 }
-el('spawnBeginner').onclick=addBeginner;
+el('spawnBeginner').onclick=()=>addBeginner();
+el('showSavedRobots').onclick=()=>{
+  renderSavedRobots();
+  el('savedRobots').showModal();
+};
 el('watchMain').onclick=()=>watchRobot(null);
+
+const beginnerSavePrefix='gonk.saved.beginner.1.';
+function nextTrainingSlot(){
+  const used=new Set(Array.from(beginners.values(),bot=>bot.slot));
+  for(let i=0;i<beginnerTrainingSlots;i++)if(!used.has(i))return i;
+  return null;
+}
+function validBeginnerController(state){
+  return Number.isSafeInteger(state?.round)&&state.round>=0
+    &&state.weights?.length===ranges.length&&state.weights.every(Number.isFinite);
+}
+function beginnerController(saved,lineage){
+  const base=fresh();
+  const state=validBeginnerController(saved)
+    ? {...base,...saved,map:mapRevision,weights:[...saved.weights]} : base;
+  if(saved?.map!==mapRevision||!Number.isFinite(state.score)||!Number.isFinite(state.initial)){
+    state.score=state.initial=null;
+  }
+  state.lineage=1001+lineage;
+  return state;
+}
+function saveBeginner(bot,create=false){
+  try{
+    const previous=localStorage.getItem(bot.storageKey);
+    if(!create&&previous===null)return;
+    const saved=previous?JSON.parse(previous):null;
+    const state=balanceSession?.originals.get(bot.id)??bot.state;
+    bot.lastMission=missionSnapshot(state)??bot.lastMission;
+    const training=bot.training;
+    // Another open tab may already have saved a better result for this robot.
+    const other=saved?.training;
+    const best=validBeginnerController(other)&&other.map===mapRevision
+      &&Number.isFinite(other.score)&&(training.score===null||other.score>training.score)?other:training;
+    const record={
+      seed:bot.seed,createdAt:bot.createdAt,slot:bot.slot,
+      cloudRound:Math.max(bot.cloudRound??-1,saved?.cloudRound??-1),
+      cloudTests:Math.max(bot.cloudTests,saved?.cloudTests??0),
+      training:{...best,round:Math.max(training.round,other?.round??0)},mission:bot.lastMission
+    };
+    if(record.cloudRound<0)record.cloudRound=null;
+    localStorage.setItem(bot.storageKey,JSON.stringify(record));
+    return true;
+  }catch{
+    el('beginnerState').textContent='Browser storage could not save this beginner.';
+    return false;
+  }
+}
+function restoreBeginners(){
+  const records=[];
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      if(!key?.startsWith(beginnerSavePrefix))continue;
+      try{
+        const saved=JSON.parse(localStorage.getItem(key));
+        if(!Number.isInteger(saved?.seed)||!Number.isFinite(saved.createdAt))continue;
+        const slot=Number.isInteger(saved.slot)&&saved.slot>=0&&saved.slot<beginnerTrainingSlots?saved.slot:null;
+        records.push({...saved,key,slot});
+      }catch{}
+    }
+  }catch{}
+  records.sort((a,b)=>a.createdAt-b.createdAt||a.key.localeCompare(b.key));
+  for(const record of records)addBeginner(record);
+}
+function syncBeginnerTraining(bot){
+  if(bot.slot===null||beginnerTrainingJob===bot.id)return;
+  const result=cloudCheckpoint?.beginners?.slots?.[bot.slot];
+  if(!validBeginnerController(result)||!Number.isFinite(result.score)||result.map!==mapRevision)return;
+  const savedAt=Date.parse(result.savedAt);
+  if(!Number.isFinite(savedAt))return;
+  if(savedAt<=bot.createdAt){
+    if(bot.cloudRound===null){bot.cloudRound=result.round;saveBeginner(bot)}
+    return;
+  }
+  const lastRound=bot.cloudRound??Math.max(0,result.round-1);
+  if(result.round<=lastRound)return;
+  bot.cloudTests+=result.round-lastRound;
+  bot.cloudRound=result.round;
+  if(bot.training.score===null||result.score>bot.training.score){
+    bot.training={...bot.training,weights:[...result.weights],score:result.score,initial:result.initial};
+  }
+  saveBeginner(bot);
+}
+function beginnerAge(createdAt){
+  const minutes=Math.max(0,Math.floor((Date.now()-createdAt)/60000));
+  if(!minutes)return 'Under 1 min';
+  if(minutes<60)return minutes+' min';
+  const hours=Math.floor(minutes/60);
+  return hours<24?hours+' h '+minutes%60+' min':Math.floor(hours/24)+' d '+hours%24+' h';
+}
+function renderSavedRobots(){
+  const list=el('savedRobotList');
+  list.replaceChildren();
+  const robots=Array.from(beginners.values()).sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
+  if(!robots.length){
+    const row=document.createElement('li');
+    row.textContent='Create a beginner to save it here.';
+    list.append(row);
+    return;
+  }
+  for(const [index,bot] of robots.entries()){
+    const row=document.createElement('li'), info=document.createElement('div');
+    const name=document.createElement('strong'), date=document.createElement('time');
+    const details=document.createElement('small'), training=document.createElement('small');
+    name.textContent=bot.name;
+    date.dateTime=new Date(bot.createdAt).toISOString();
+    date.textContent=new Date(bot.createdAt).toLocaleString();
+    details.append(date,' · '+beginnerAge(bot.createdAt)+(index===0?' · Longest kept':''));
+    training.textContent=(bot.training.round+bot.cloudTests)+' tested · '+(bot.slot===null?'device training':bot.cloudTests+' from GitHub');
+    info.append(name,details,training);
+    const remove=document.createElement('button');
+    remove.type='button';remove.textContent='Delete';
+    remove.setAttribute('aria-label','Delete '+bot.name);
+    remove.onclick=()=>removeBeginner(bot.id);
+    row.append(info,remove);list.append(row);
+  }
+}
+function saveBeginnerRoster(){
+  for(const bot of beginners.values())saveBeginner(bot);
+}
+window.addEventListener('pagehide',saveBeginnerRoster);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveBeginnerRoster()});
+window.addEventListener('storage',event=>{
+  if(!event.key?.startsWith(beginnerSavePrefix)||event.newValue!==null)return;
+  const bot=Array.from(beginners.values()).find(robot=>robot.storageKey===event.key);
+  if(bot)removeBeginner(bot.id,false);
+});
 
 const treadTexture=texture(64,96,(ctx,w,h)=>{
   ctx.clearRect(0,0,w,h);
@@ -3991,7 +4186,7 @@ function onscreenPose(){
   const angle=(a,b)=>a+deltaAngle(a,b)*fraction;
   return {...demo,x:mix(p.x,demo.x),z:mix(p.z,demo.z),yaw:angle(p.yaw,demo.yaw),
     tilt:mix(p.tilt,demo.tilt),crouch:mix(p.crouch,demo.crouch),time:mix(p.time,demo.time),
-    ground:Math.abs(p.x-demo.x)+Math.abs(p.z-demo.z)<.00001?demo.ground:null,
+    ground:demo.balance||Math.abs(p.x-demo.x)+Math.abs(p.z-demo.z)<.00001?demo.ground:null,
     guideX:mix(p.guideX,demo.guideX),guideZ:mix(p.guideZ,demo.guideZ),
     guideYaw:angle(p.guideYaw,demo.guideYaw),
     wheelTurn:demo.wheelTurn.map((turn,i)=>mix(p.wheelTurn[i],turn))};
@@ -4030,6 +4225,7 @@ renderer.domElement.addEventListener('webglcontextrestored',()=>{
   resetFrameClock();
   syncWake();
 });
+restoreBeginners();
 renderer.setAnimationLoop(now=>{
   if(graphicsLost||document.hidden||pageSuspended)return;
   const wallDelta=Math.max(0,(now-previous)/1000);
@@ -4065,6 +4261,7 @@ renderer.setAnimationLoop(now=>{
   if(!paused&&now-lastMissionStore>4500){
     lastMissionStore=now;
     if(!cloudPositionPending)saveLocalMission();
+    saveBeginnerRoster();
   }
   hudClock+=wallDelta;
   const refresh=hudClock>=.105;
