@@ -2703,6 +2703,22 @@ function advanceHostedMission(saved,weights){
 
 let demo=setup(4107), demoNumber=1, activeWeights=[...training.weights];
 demo.live=true;
+const mouthTexture=texture(128,56,ctx=>{
+  ctx.scale(2,2);
+  ctx.strokeStyle='#fff';
+  ctx.lineWidth=5;
+  ctx.lineCap='round';
+  ctx.lineJoin='round';
+  ctx.stroke(new Path2D('M5 6 C5 27 29 27 32 10 C35 27 59 27 59 6'));
+});
+const catMouth=new THREE.Mesh(new THREE.PlaneGeometry(.116,.05075),new THREE.MeshBasicMaterial({
+  color:pixel.color,map:mouthTexture,alphaTest:.30
+}));
+catMouth.position.set(0,.316,.276);
+chassis.add(catMouth);
+function setMouthMood(mouth,mood){
+  mouth.rotation.z=mood==='curious'?.14:mood==='angry'?-.14:0;
+}
 el('servos').innerHTML=['Left hip','Left knee','Right hip','Right knee'].map((name,i)=>
   '<div class="row"><label for="s'+i+'">'+name+'</label><output id="v'+i+'"></output></div><meter min="0" max="155" id="s'+i+'"></meter>').join('');
 function updateBot(display=demo,refresh=true){
@@ -2730,6 +2746,7 @@ function updateBot(display=demo,refresh=true){
     }
   }
   eyes.forEach(eye=>eye.scale.y=display.time%4.9<.12?.18:1);
+  setMouthMood(catMouth,display.responseMood);
   guide.position.set(display.guideX,surface(display.guideX,display.guideZ),display.guideZ);
   guide.rotation.y=display.guideYaw;
   beaconMat.emissiveIntensity=1.45+.85*Math.sin(display.time*8);
@@ -3550,7 +3567,7 @@ function addBeginner(){
   const bot={
     id,seed,name,state,questions:[],training:fresh(),rig,copiedChassis,pivot:counterpart(balancePivot),
     legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
-    eyes:eyes.map(counterpart),shell,nameplate,card,nameLabel,remove,watch,stats
+    eyes:eyes.map(counterpart),mouth:counterpart(catMouth),shell,nameplate,card,nameLabel,remove,watch,stats
   };
   beginners.set(id,bot);
   el('beginnerState').textContent=name+' created.';
@@ -3596,6 +3613,7 @@ function renderBeginner(bot,refresh){
     link.wheel.rotation.x=state.wheelTurn[i]-pivot.rotation.x-hip-knee;
   });
   bot.eyes.forEach(eye=>eye.scale.y=state.time%4.9<.12?.18:1);
+  setMouthMood(bot.mouth,state.responseMood);
   if(refresh)bot.stats.textContent=bot.training.round+' tested · '+state.falls+' falls';
 }
 function updateQuestionPanel(display,watchingMain){

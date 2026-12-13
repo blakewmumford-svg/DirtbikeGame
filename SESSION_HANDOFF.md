@@ -358,3 +358,5 @@ Added a practice lane with staggered left and right bumps, three beveled 5 cm st
 ### GONK V15 face — December 13, 2026
 
 The small robot face at `gonk/index.html` is V15. It adds an omega-shaped mouth with a slight tilt in Curious and Grumpy. Its shape stays fixed through the sound and blink animations. The original face is preserved in `gonk/v14/index.html` and is published at `gonk/v14/`. Pages also publishes the current face at `gonk/` and its versioned URL `gonk/v15/`.
+
+The learning simulator now also shows V15’s cat mouth on Main Gonkbot and the beginners. It uses the same fixed outline and tilts slightly with the response mood. The change is after the simulator’s headless startup boundary, so both trainers use the same model and saved progress.
