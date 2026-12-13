@@ -41,7 +41,7 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 .beginner-card button:first-child{color:#ffd19d}
 @media(max-width:520px){.yard-full .robot-controls button{min-height:36px}}
 #awakePreference{margin-left:.3em;padding:.12em .36em;border-radius:.3em;background:#403b37;color:#e3cec0}#keepAwake[aria-pressed=true] #awakePreference{background:#2e4535;color:#c2efbd}</style>
-<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="stepPractice">Step Practice</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
+<main><header><div><small>GONKBOT MOTION LAB</small><h1>Woodland training yard</h1></div><div><button id="yardFullscreen" aria-pressed="false">Full screen</button> <button id="yardStats" aria-pressed="false" hidden>Show stats</button> <button id="pause">Pause</button> <button id="yardSound" aria-pressed="false">Enable sound</button> <button id="keepAwake" aria-pressed="true" aria-label="Keep Tablet On" aria-describedby="awakeState">Keep Tablet On <strong id="awakePreference">On</strong></button> <button id="speed">1× speed</button> <button id="rockCrawl">Rock Crawl</button> <button id="stepPractice">Step Practice</button> <button id="balanceTest" aria-pressed="false">Balance Test</button> <button id="releaseGuide" aria-pressed="false">Release guide rover</button> <button id="restart">New trial</button> <button id="hitboxes" aria-pressed="false">Show hitboxes</button> <button id="testRecovery">Try blocked recovery</button> <button id="camera">Follow camera</button></div>
 <section class="robot-controls" aria-label="Robots">
 <button id="watchMain" type="button" aria-pressed="true">Main Gonkbot</button>
 <button id="spawnBeginner" type="button">Create beginner</button>
@@ -63,8 +63,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-quick-reset-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1'];
+const mapRevision='woodland-balance-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1'];
 const phoneLens={x:.235,y:.478,z:.299};
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
@@ -217,13 +217,16 @@ function nextSoloWaypoint(state){
 }
 const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,drill:false,crouch:.35};
 const storeKey='gonk.crawler.training.1';
+const balanceDeck={width:1.32,length:1.52,height:.48};
+const balanceGoal=20;
 const evaluationTrials=[
-  {seed:106,weight:.25},{seed:383,weight:.25},{seed:887,weight:.25},
+  {seed:106,weight:.23},{seed:383,weight:.23},{seed:887,weight:.23},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
   {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
   {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}},
   {seed:933,weight:.045,terrainStart:stepStart},
-  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}}
+  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}},
+  {seed:243,weight:.06,balance:true}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 
@@ -354,6 +357,7 @@ function treadName(tread,fallback){
 }
 function workshopAnswer(s){
   const text=s.questionText.toLowerCase();
+  if(s.balance&&/where are you|under your wheels/.test(text))return 'I’m on my Balance Test platform.';
   const fallback=loose(s.x,s.z)>.18?'gravel':'firm ground';
   const [left,right]=wheelTread(s).map(tread=>treadName(tread,fallback));
   if(/\b(where are you|what are you (on|driving on)|what (ground|surface|terrain) are you on|what is under (your |the )?(wheels|tires))\b/.test(text)){
@@ -814,8 +818,48 @@ function readCamera(s){
 const pace=.92;
 const trialLength=lapLength/pace*1.47;
 const fixed=.032;
+function startBalance(s,x,z){
+  Object.assign(s,{x,z,yaw:0,crouch:.35,drill:false,guideReleased:false,
+    ground:{left:balanceDeck.height,right:balanceDeck.height,mean:balanceDeck.height},
+    balance:{x,z,streak:0,best:0,attempt:0,phase:s.random()*.9}});
+  s.tilt=.055;
+  return s;
+}
+function tickBalance(s,weights,dt){
+  const pad=s.balance;
+  pad.attempt+=dt;
+  const displacement=s.z-pad.z;
+  const drive=clamp(-1.35*displacement-.24*s.motor,-.40,.40);
+  const targetPitch=clamp((drive-s.motor)*.095,-.12,.12);
+  s.gyro+=(s.pitchRate+s.imuBias+(s.random()-.5)*.08-s.gyro)*.44;
+  s.imuPitch=(s.imuPitch+s.gyro*dt)*.92+s.tilt*.08;
+  const correction=weights[6]*(s.imuPitch-targetPitch)+weights[7]*s.gyro;
+  const previousSpeed=s.motor;
+  s.motor=clamp(s.motor+clamp(correction,-5.2,5.2)*dt,-1.2,1.2);
+  const elapsed=pad.attempt+pad.phase;
+  const nudgeTime=elapsed%3.8;
+  const nudge=nudgeTime<.38?Math.sin(nudgeTime/.38*Math.PI)*(Math.floor(elapsed/3.8)%2?3.0:-3.0):0;
+  s.pitchRate+=(12.5*Math.sin(s.tilt)-2.55*(s.motor-previousSpeed)/dt-1.55*s.pitchRate+nudge)*dt;
+  s.tilt+=s.pitchRate*dt;
+  s.z+=s.motor*dt;
+  if(Math.abs(s.z-pad.z)>balanceDeck.length/2-.12||Math.abs(s.tilt)>.72){
+    // A failed attempt starts again on the same platform.
+    s.falls++;s.relocations++;
+    s.z=pad.z;
+    s.tilt=s.pitchRate=s.imuPitch=s.gyro=s.motor=0;
+    pad.streak=pad.attempt=0;
+  }else{
+    pad.streak+=dt;
+    pad.best=Math.max(pad.best,pad.streak);
+    s.error+=Math.abs(displacement)*dt;
+  }
+  s.left=s.right=s.groundSpeed=s.motor;
+  s.wheelTurn[0]+=s.motor*dt/.166;s.wheelTurn[1]+=s.motor*dt/.166;
+  updateQuestions(s,weights);
+}
 function tick(s,weights,dt){
   s.time+=dt;
+  if(s.balance){tickBalance(s,weights,dt);return}
   if(s.drill){
     s.grappleClock+=dt;
     lineUpHook(s,dt);
@@ -1006,11 +1050,13 @@ function tick(s,weights,dt){
   }
 }
 function trialScore(s){
+  if(s.balance)return 100*Math.min(1,s.balance.best/balanceGoal)-12*s.falls-30*s.error/s.time;
   const stepProgress=s.stepComplete?1:Math.max(0,s.stepWaypoint)/stepWaypoints.length;
   return 45*stepProgress+100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
-function startEvaluation({seed,terrainStart}){
+function startEvaluation({seed,terrainStart,balance}){
   const state=setup(seed,seed%2===0);
+  if(balance)return {state:startBalance(state,0,68),duration:balanceGoal};
   if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
   return {state,duration:terrainStart?.stepWaypoint===0?36:terrainStart?18:trialLength};
 }
@@ -1255,8 +1301,8 @@ const smooth=(lo,hi,v)=>THREE.MathUtils.smoothstep(v,lo,hi);
 const clamp=THREE.MathUtils.clamp;
 const deltaAngle=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 const yardWidth=42,yardEnd=58.8,yardLimit=20.85;
-const mapRevision='woodland-quick-reset-v1';
-const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1'];
+const mapRevision='woodland-balance-v1';
+const earlierWoodlandRevisions=['woodland-v1','woodland-wet-v1','woodland-winter-v1','woodland-phone-v1','woodland-rocks-v1','woodland-steps-v1','woodland-quick-reset-v1'];
 const surface=(x,z)=>{
   const yard=smooth(5.5,7,z)*(.67*Math.exp(-((z-13)**2)/18)+.25*Math.sin(x*.42)*Math.sin(z*.36));
   const north=smooth(24,31,z);
@@ -1648,13 +1694,16 @@ function nextSoloWaypoint(state){
 }
 const stepStart={x:stepLaneX,z:7.85,yaw:0,stepWaypoint:0,guideReleased:false,drill:false,crouch:.35};
 const storeKey='gonk.crawler.training.1';
+const balanceDeck={width:1.32,length:1.52,height:.48};
+const balanceGoal=20;
 const evaluationTrials=[
-  {seed:106,weight:.25},{seed:383,weight:.25},{seed:887,weight:.25},
+  {seed:106,weight:.23},{seed:383,weight:.23},{seed:887,weight:.23},
   {seed:619,weight:.05,terrainStart:{x:-12.2,z:36.2,yaw:0,waypoint:16}},
   {seed:727,weight:.05,terrainStart:{x:8.2,z:38.85,yaw:Math.PI/2,waypoint:24}},
   {seed:813,weight:.06,terrainStart:{x:-10.1,z:47.4,yaw:.78,waypoint:19}},
   {seed:933,weight:.045,terrainStart:stepStart},
-  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}}
+  {seed:977,weight:.045,terrainStart:{...stepStart,x:stepLaneX+.09,yaw:-.08}},
+  {seed:243,weight:.06,balance:true}
 ];
 const fresh=()=>({map:mapRevision,round:0,weights:[1.25,2.08,.92,.82,.24,1.65,3.1,.76,.84],score:null,initial:null});
 let training=fresh();
@@ -1819,6 +1868,7 @@ function treadName(tread,fallback){
 }
 function workshopAnswer(s){
   const text=s.questionText.toLowerCase();
+  if(s.balance&&/where are you|under your wheels/.test(text))return 'I’m on my Balance Test platform.';
   const fallback=loose(s.x,s.z)>.18?'gravel':'firm ground';
   const [left,right]=wheelTread(s).map(tread=>treadName(tread,fallback));
   if(/\b(where are you|what are you (on|driving on)|what (ground|surface|terrain) are you on|what is under (your |the )?(wheels|tires))\b/.test(text)){
@@ -2415,8 +2465,48 @@ function readCamera(s){
 const pace=.92;
 const trialLength=lapLength/pace*1.47;
 const fixed=.032;
+function startBalance(s,x,z){
+  Object.assign(s,{x,z,yaw:0,crouch:.35,drill:false,guideReleased:false,
+    ground:{left:balanceDeck.height,right:balanceDeck.height,mean:balanceDeck.height},
+    balance:{x,z,streak:0,best:0,attempt:0,phase:s.random()*.9}});
+  s.tilt=.055;
+  return s;
+}
+function tickBalance(s,weights,dt){
+  const pad=s.balance;
+  pad.attempt+=dt;
+  const displacement=s.z-pad.z;
+  const drive=clamp(-1.35*displacement-.24*s.motor,-.40,.40);
+  const targetPitch=clamp((drive-s.motor)*.095,-.12,.12);
+  s.gyro+=(s.pitchRate+s.imuBias+(s.random()-.5)*.08-s.gyro)*.44;
+  s.imuPitch=(s.imuPitch+s.gyro*dt)*.92+s.tilt*.08;
+  const correction=weights[6]*(s.imuPitch-targetPitch)+weights[7]*s.gyro;
+  const previousSpeed=s.motor;
+  s.motor=clamp(s.motor+clamp(correction,-5.2,5.2)*dt,-1.2,1.2);
+  const elapsed=pad.attempt+pad.phase;
+  const nudgeTime=elapsed%3.8;
+  const nudge=nudgeTime<.38?Math.sin(nudgeTime/.38*Math.PI)*(Math.floor(elapsed/3.8)%2?3.0:-3.0):0;
+  s.pitchRate+=(12.5*Math.sin(s.tilt)-2.55*(s.motor-previousSpeed)/dt-1.55*s.pitchRate+nudge)*dt;
+  s.tilt+=s.pitchRate*dt;
+  s.z+=s.motor*dt;
+  if(Math.abs(s.z-pad.z)>balanceDeck.length/2-.12||Math.abs(s.tilt)>.72){
+    // A failed attempt starts again on the same platform.
+    s.falls++;s.relocations++;
+    s.z=pad.z;
+    s.tilt=s.pitchRate=s.imuPitch=s.gyro=s.motor=0;
+    pad.streak=pad.attempt=0;
+  }else{
+    pad.streak+=dt;
+    pad.best=Math.max(pad.best,pad.streak);
+    s.error+=Math.abs(displacement)*dt;
+  }
+  s.left=s.right=s.groundSpeed=s.motor;
+  s.wheelTurn[0]+=s.motor*dt/.166;s.wheelTurn[1]+=s.motor*dt/.166;
+  updateQuestions(s,weights);
+}
 function tick(s,weights,dt,sharedGuide){
   s.time+=dt;
+  if(s.balance){tickBalance(s,weights,dt);return}
   if(s.drill){
     s.grappleClock+=dt;
     lineUpHook(s,dt);
@@ -2610,11 +2700,13 @@ function tick(s,weights,dt,sharedGuide){
   }
 }
 function trialScore(s){
+  if(s.balance)return 100*Math.min(1,s.balance.best/balanceGoal)-12*s.falls-30*s.error/s.time;
   const stepProgress=s.stepComplete?1:Math.max(0,s.stepWaypoint)/stepWaypoints.length;
   return 45*stepProgress+100*(s.good/s.time)+24*s.furthestZone+14*s.woodlandSeconds/s.time+5*s.grappleHits-1.5*s.grappleMisses+1.1*s.answers-.9*s.missed-2.3*s.error/s.time-2.1*s.blocked-4*s.falls-1.25*s.contact;
 }
-function startEvaluation({seed,terrainStart}){
+function startEvaluation({seed,terrainStart,balance}){
   const state=setup(seed,seed%2===0);
+  if(balance)return {state:startBalance(state,0,68),duration:balanceGoal};
   if(terrainStart)Object.assign(state,terrainStart,{tilt:0,crouch:.35,drill:false});
   return {state,duration:terrainStart?.stepWaypoint===0?36:terrainStart?18:trialLength};
 }
@@ -2706,6 +2798,7 @@ function advanceHostedMission(saved,weights){
 
 let demo=setup(4107), demoNumber=1, activeWeights=[...training.weights];
 demo.live=true;
+let balanceSession=null;
 const mouthTexture=texture(128,56,ctx=>{
   ctx.scale(2,2);
   ctx.strokeStyle='#fff';
@@ -2758,7 +2851,7 @@ function updateBot(display=demo,refresh=true){
   el('grapple').textContent=display.drill?display.grappleState:(display.grappleHits?'Latched successfully':'Practice complete');
   el('levelState').textContent=fallPose?'Fall recovery':Math.abs(support.left-support.right)>.018?'Leveling · '+(support.right>support.left?'right leg compressed':'left leg compressed'):'Body level side to side';
   el('contacts').textContent='L '+support.left.toFixed(2)+' m / R '+support.right.toFixed(2)+' m';
-  const drySurface=loose(display.x,display.z)>.18?'gravel':'firm ground';
+  const drySurface=display.balance?'platform':loose(display.x,display.z)>.18?'gravel':'firm ground';
   const tread=wheelTread(display).map(wheel=>treadName(wheel,drySurface));
   el('treadSurface').textContent=tread.join(' / ');
   el('groundSpeed').textContent=Math.abs(display.groundSpeed??0).toFixed(2)+' m/s';
@@ -2767,8 +2860,8 @@ function updateBot(display=demo,refresh=true){
   const surfaceName=['shallow water','mud','wet wood','ice','snow'].find(name=>tread.includes(name));
   const terrain=surfaceName?surfaceName[0].toUpperCase()+surfaceName.slice(1):
     feature?.name||(display.z>27?'Woodland trail':drySurface==='gravel'?'Gravel':'Workshop floor');
-  el('intent').textContent=display.fallClock>0?'Getting upright':display.time<display.relocatedUntil?'Moved to clear space':display.time<display.recoveredUntil?'Back upright':display.time<display.answerUntil?'Answering a question':display.drill?display.grappleState:display.time<display.turnUntil?'Backing away / turning':display.catching?'Accelerating to catch balance':display.image?.front<1.85?'Avoiding a block':display.dropout?'Weak beacon signal':!display.guideReleased?'Solo obstacle practice':gap>3.45?'Catching up':'Following guide';
-  el('badge').textContent=(display.stepWaypoint>=0?'Step practice · ':display.stepComplete?'Steps complete · ':display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
+  el('intent').textContent=display.balance?balanceReadout(display):display.fallClock>0?'Getting upright':display.time<display.relocatedUntil?'Moved to clear space':display.time<display.recoveredUntil?'Back upright':display.time<display.answerUntil?'Answering a question':display.drill?display.grappleState:display.time<display.turnUntil?'Backing away / turning':display.catching?'Accelerating to catch balance':display.image?.front<1.85?'Avoiding a block':display.dropout?'Weak beacon signal':!display.guideReleased?'Solo obstacle practice':gap>3.45?'Catching up':'Following guide';
+  if(!display.balance)el('badge').textContent=(display.stepWaypoint>=0?'Step practice · ':display.stepComplete?'Steps complete · ':display.rockCrawl?'Rock crawl · ':display.crawlComplete?'Crawl complete · ':'')+terrain+' · Trial '+demoNumber;
   el('gyro').textContent=(display.gyro*180/Math.PI).toFixed(0)+'°/s';
   el('depth').textContent=display.image&&display.image.front<maxDepth?display.image.front.toFixed(1)+' m':'Clear';
   const scan=el('scan').getContext('2d');
@@ -2798,6 +2891,7 @@ el('camera').onclick=()=>{
   el('camera').textContent=['Follow camera','Phone camera','Yard camera'][cameraMode];
 };
 function restartDemo(){
+  leaveBalanceTest();
   const previous=demo;
   cloudPositionPending=false;
   yardAudio.reset();
@@ -2830,6 +2924,7 @@ el('stepPractice').onclick=()=>{
   if(paused)el('pause').click();
 };
 el('releaseGuide').onclick=()=>{
+  leaveBalanceTest();
   cloudPositionPending=false;
   demo.guideReleased=!demo.guideReleased;
   if(demo.guideReleased)yardAudio.play('guide');
@@ -2880,9 +2975,10 @@ function finishTraining(result,job){
   adoptCloudCheckpoint();
   try{localStorage.setItem(storeKey,JSON.stringify(training))}catch{}
   refreshTraining();
+  if(balanceSession)activeWeights=[...training.weights];
   if(fastJob&&batch>0){
     batch--;
-    if(!batch){el('train').disabled=false;el('train').textContent='Fast train';el('restart').click()}
+    if(!batch){el('train').disabled=false;el('train').textContent='Fast train';if(!balanceSession)el('restart').click()}
   }
   if(batch){
     el('train').textContent='Training · '+batch+' left';
@@ -3397,7 +3493,7 @@ function installMission(saved,source){
   return true;
 }
 function saveLocalMission(){
-  const saved=missionSnapshot(demo);
+  const saved=missionSnapshot(balanceSession?.main??demo);
   if(!saved)return;
   try{localStorage.setItem(localMissionKey,JSON.stringify(saved))}catch{}
 }
@@ -3463,25 +3559,27 @@ const beginners=new Map();
 let beginnerSerial=0, watchedBeginner=null, beginnerTrainingJob=null, beginnerTrainingClock=0;
 
 function findBeginnerSpawn(state,occupied){
-  const {yaw}=demo;
+  const anchor=balanceSession?.main??demo;
+  const {yaw}=anchor;
   const sideX=Math.cos(yaw), sideZ=-Math.sin(yaw);
-  for(let distance=1.15;distance<=8;distance+=1.15){
-    for(let step=0;step<12;step++){
-      const angle=step*Math.PI/6;
-      const x=demo.x+distance*(sideX*Math.cos(angle)-sideZ*Math.sin(angle));
-      const z=demo.z+distance*(sideZ*Math.cos(angle)+sideX*Math.sin(angle));
+  for(let distance=1.15;distance<=25;distance+=1.15){
+    const divisions=Math.ceil(Math.max(12,distance*4)/12)*12;
+    for(let step=0;step<divisions;step++){
+      const angle=step*2*Math.PI/divisions;
+      const x=anchor.x+distance*(sideX*Math.cos(angle)-sideZ*Math.sin(angle));
+      const z=anchor.z+distance*(sideZ*Math.cos(angle)+sideX*Math.sin(angle));
       if(occupied.some(other=>Math.hypot(other.x-x,other.z-z)<1.05))continue;
       if(!collision(state,x,z,yaw,0,state.crouch))return {x,z,yaw};
     }
   }
   return null;
 }
-function makeBeginnerState(seed){
-  const state=setup(seed,demo.guideReleased);
+function makeBeginnerState(seed,source=demo){
+  const state=setup(seed,source.guideReleased);
   Object.assign(state,{
-    x:demo.x,z:demo.z,yaw:demo.yaw,waypoint:demo.waypoint,crouch:demo.crouch,
-    drill:demo.drill,socketHeight:demo.socketHeight,rockCrawl:demo.rockCrawl,stepWaypoint:demo.stepWaypoint,
-    guideX:demo.guideX,guideZ:demo.guideZ,guideYaw:demo.guideYaw,nextQuestion:Infinity
+    x:source.x,z:source.z,yaw:source.yaw,waypoint:source.waypoint,crouch:source.crouch,
+    drill:source.drill,socketHeight:source.socketHeight,rockCrawl:source.rockCrawl,stepWaypoint:source.stepWaypoint,
+    guideX:source.guideX,guideZ:source.guideZ,guideYaw:source.guideYaw,nextQuestion:Infinity
   });
   return state;
 }
@@ -3537,8 +3635,10 @@ function renumberBeginners(){
 }
 function addBeginner(){
   const id=beginnerSerial+1, seed=4107+id*77;
-  const state=makeBeginnerState(seed);
-  const spawn=findBeginnerSpawn(state,[demo,...Array.from(beginners.values(),bot=>bot.state)]);
+  const yardMain=balanceSession?.main??demo;
+  const state=makeBeginnerState(seed,yardMain);
+  const occupied=balanceSession?balanceSession.originals.values():Array.from(beginners.values(),bot=>bot.state);
+  const spawn=findBeginnerSpawn(state,[yardMain,...occupied]);
   if(!spawn){
     el('beginnerState').textContent='No space near Main Gonkbot. Try a wider spot.';
     return;
@@ -3584,6 +3684,11 @@ function addBeginner(){
     eyes:eyes.map(counterpart),mouth:counterpart(catMouth),shell,nameplate,card,nameLabel,remove,watch,stats
   };
   beginners.set(id,bot);
+  if(balanceSession){
+    balanceSession.originals.set(id,bot.state);
+    bot.state=placeOnPlatform(id,bot.state,bot.seed);
+    rebuildBalancePlatforms();
+  }
   el('beginnerState').textContent=name+' created.';
   renderBeginner(bot,true);
 }
@@ -3592,6 +3697,11 @@ function removeBeginner(id){
   if(!bot)return;
   if(watchedBeginner===id)watchRobot(null);
   beginners.delete(id);
+  if(balanceSession){
+    balanceSession.slots.delete(id);
+    balanceSession.originals.delete(id);
+    rebuildBalancePlatforms();
+  }
   scene.remove(bot.rig);
   bot.shell.dispose();
   bot.nameplate.geometry.dispose();
@@ -3628,8 +3738,127 @@ function renderBeginner(bot,refresh){
   });
   bot.eyes.forEach(eye=>eye.scale.y=state.time%4.9<.12?.18:1);
   setMouthMood(bot.mouth,state.responseMood);
-  if(refresh)bot.stats.textContent=bot.training.round+' tested · '+state.falls+' falls';
+  if(refresh)refreshBeginnerStats(bot);
 }
+const balanceArena=new THREE.Group();
+scene.add(balanceArena);
+const deckGeometry=new THREE.BoxGeometry(balanceDeck.width,.18,balanceDeck.length);
+const deckMaterial=mat(0x608c91,.88);
+const overviewBody=new THREE.BoxGeometry(.68,.58,.45);
+overviewBody.translate(0,.66,0);
+const overviewWheel=new THREE.CylinderGeometry(.166,.166,.13,10);
+overviewWheel.rotateZ(Math.PI/2);
+const overviewShellMaterial=mat(0xb59b6e,.80), overviewTireMaterial=mat(0x292c2a,.98);
+const balanceMatrix=new THREE.Matrix4();
+const gymPosition=index=>({x:(index%11-5)*2.05,z:68+Math.floor(index/11)*2.12});
+function placeOnPlatform(id,previous,seed){
+  const occupied=new Set(balanceSession.slots.values());
+  let index=0;
+  while(occupied.has(index))index++;
+  balanceSession.slots.set(id,index);
+  const {x,z}=gymPosition(index);
+  const state=setup(seed);
+  state.live=Boolean(previous.live);
+  if(!state.live)state.nextQuestion=Infinity;
+  carryQuestion(previous,state);
+  return startBalance(state,x,z);
+}
+function carryQuestion(from,to){
+  for(const key of ['question','questionText','questionPending','reply','responseCount','responseMood']){
+    to[key]=from[key];
+  }
+  to.questionAt=to.time+from.questionAt-from.time;
+}
+function rebuildBalancePlatforms(){
+  for(const mesh of [...balanceArena.children]){
+    balanceArena.remove(mesh);
+    mesh.dispose();
+  }
+  const count=balanceSession.slots.size;
+  const decks=new THREE.InstancedMesh(deckGeometry,deckMaterial,count);
+  decks.frustumCulled=false;
+  let i=0;
+  for(const slot of balanceSession.slots.values()){
+    const {x,z}=gymPosition(slot);
+    decks.setMatrixAt(i++,balanceMatrix.makeTranslation(x,balanceDeck.height-.09,z));
+  }
+  decks.instanceMatrix.needsUpdate=true;
+  const bodies=new THREE.InstancedMesh(overviewBody,overviewShellMaterial,Math.max(1,count-1));
+  const wheels=new THREE.InstancedMesh(overviewWheel,overviewTireMaterial,Math.max(2,2*(count-1)));
+  bodies.frustumCulled=wheels.frustumCulled=false;
+  bodies.count=wheels.count=0;
+  balanceArena.add(decks,bodies,wheels);
+  balanceSession.bodies=bodies;balanceSession.wheels=wheels;
+}
+function balanceReadout(state){
+  const {streak,best}=state.balance;
+  const onPlatform=Math.floor(streak);
+  return (onPlatform>=balanceGoal?'Passed · ':'')+onPlatform+' / '+balanceGoal+' s · best '+Math.floor(best)+' s · '+state.falls+' falls';
+}
+function refreshBeginnerStats(bot){
+  const activity=bot.state.balance?balanceReadout(bot.state):bot.state.falls+' falls';
+  bot.stats.textContent=bot.training.round+' tested · '+activity;
+}
+function enterBalanceTest(){
+  saveLocalMission();
+  cloudPositionPending=false;
+  balanceSession={main:demo,originals:new Map(),slots:new Map(),shadows:renderer.shadowMap.enabled};
+  renderer.shadowMap.enabled=false;
+  demo=placeOnPlatform(0,demo,4107);
+  activeWeights=[...training.weights];
+  for(const bot of beginners.values()){
+    balanceSession.originals.set(bot.id,bot.state);
+    bot.state=placeOnPlatform(bot.id,bot.state,bot.seed);
+  }
+  rebuildBalancePlatforms();
+  guide.visible=false;
+  el('balanceTest').textContent='Exit Balance Test';
+  el('balanceTest').setAttribute('aria-pressed','true');
+  target.set(demo.x,balanceDeck.height,demo.z);
+  if(paused)el('pause').click();
+}
+function leaveBalanceTest(){
+  if(!balanceSession)return;
+  const {main,originals,shadows}=balanceSession;
+  carryQuestion(demo,main);
+  demo=main;
+  for(const bot of beginners.values()){
+    const original=originals.get(bot.id);
+    carryQuestion(bot.state,original);
+    bot.state=original;
+    bot.rig.visible=true;
+  }
+  for(const mesh of [...balanceArena.children]){
+    balanceArena.remove(mesh);
+    mesh.dispose();
+  }
+  renderer.shadowMap.enabled=shadows;
+  balanceSession=null;
+  guide.visible=true;
+  el('balanceTest').textContent='Balance Test';
+  el('balanceTest').setAttribute('aria-pressed','false');
+  target.set(demo.x,surface(demo.x,demo.z)+.58,demo.z);
+}
+el('balanceTest').onclick=()=>balanceSession?leaveBalanceTest():enterBalanceTest();
+
+function renderBalanceOverview(subject){
+  const {bodies,wheels}=balanceSession;
+  let count=0;
+  for(const bot of beginners.values()){
+    const {state,rig}=bot;
+    rig.visible=bot.id===watchedBeginner||(follow&&Math.hypot(state.x-subject.x,state.z-subject.z)<5);
+    if(rig.visible)continue;
+    const bodyY=balanceDeck.height;
+    bodies.setMatrixAt(count,balanceMatrix.makeRotationX(state.tilt).setPosition(state.x,bodyY,state.z));
+    for(const [i,side] of [-1,1].entries()){
+      wheels.setMatrixAt(2*count+i,balanceMatrix.makeTranslation(state.x+side*.441,bodyY+.166,state.z));
+    }
+    count++;
+  }
+  bodies.count=count;wheels.count=count*2;
+  bodies.instanceMatrix.needsUpdate=wheels.instanceMatrix.needsUpdate=true;
+}
+
 function updateQuestionPanel(display,watchingMain){
   const questionText=display.questionText??(watchingMain?lastQuestion?.text:null);
   const answer=display.questionText
@@ -3826,7 +4055,7 @@ renderer.setAnimationLoop(now=>{
       accumulator-=fixed;
       if(performance.now()>deadline)break;
     }
-    if(demo.time>trialLength)el('restart').click();
+    if(!balanceSession&&demo.time>trialLength)el('restart').click();
     if(beginners.size){
       beginnerTrainingClock+=wallDelta;
       if(beginnerTrainingClock>4.1)requestBeginnerTraining();
@@ -3844,21 +4073,34 @@ renderer.setAnimationLoop(now=>{
   yardAudio.update(demo,elapsed);
   const display=onscreenPose();
   updateBot(display,refresh);
+  if(balanceSession)renderBalanceOverview(beginners.get(watchedBeginner)?.state??display);
   for(const bot of beginners.values()){
     if(paused)deliverBeginnerQuestion(bot);
-    renderBeginner(bot,refresh);
+    if(bot.rig.visible)renderBeginner(bot,refresh);
+    else if(refresh)refreshBeginnerStats(bot);
   }
   const watched=beginners.get(watchedBeginner);
   const cameraSubject=watched?.state??display;
   const faceRig=watched?.copiedChassis??chassis;
   drawGrapple(cameraSubject,faceRig);
   drawDebug(cameraSubject,cameraSubject.fallClock>0?restingPose(cameraSubject):null);
-  if(refresh)updateQuestionPanel(cameraSubject,!watched);
-  desired.set(follow?cameraSubject.x:0,follow?surface(cameraSubject.x,cameraSubject.z)+.58:0,follow?cameraSubject.z:24);
+  if(refresh){
+    updateQuestionPanel(cameraSubject,!watched);
+    if(balanceSession){
+      const count=balanceSession.slots.size;
+      const seconds=Math.floor(cameraSubject.balance.streak);
+      el('badge').textContent='Balance Test · '+count+' platform'+(count===1?'':'s')+' · '+seconds+' / '+balanceGoal+' s';
+    }
+  }
+  if(balanceSession){
+    const farthest=Math.max(...balanceSession.slots.values());
+    const centerZ=(68+gymPosition(farthest).z)/2;
+    desired.set(follow?cameraSubject.x:0,follow?balanceDeck.height+.55:balanceDeck.height,follow?cameraSubject.z:centerZ);
+  }else desired.set(follow?cameraSubject.x:0,follow?surface(cameraSubject.x,cameraSubject.z)+.58:0,follow?cameraSubject.z:24);
   target.lerp(desired,1-Math.exp(-7*elapsed));
   const heading=(follow?cameraSubject.yaw+Math.PI+.28:.52)+orbitOffset;
   azimuth+=deltaAngle(azimuth,heading)*Math.min(1,elapsed*4.5);
-  const distance=radius*(follow?1:Math.max(1,1.1/camera.aspect));
+  const distance=(balanceSession&&!follow?29:radius)*(follow?1:Math.max(1,1.1/camera.aspect));
   camera.position.set(target.x+distance*Math.sin(azimuth)*Math.cos(elevation),target.y+distance*Math.sin(elevation),target.z+distance*Math.cos(azimuth)*Math.cos(elevation));
   camera.position.y=Math.max(camera.position.y,surface(camera.position.x,camera.position.z)+.7);
   camera.lookAt(target);

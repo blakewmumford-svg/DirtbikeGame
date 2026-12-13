@@ -370,3 +370,7 @@ GitHub Actions still schedules training at minutes 17 and 47 every hour. Its act
 Main Gonkbot and beginners reset upright on the next 32 ms simulation step after a fall. The simulator records falls and impact, then tries the same spot, a nearby clear pose, and finally a clear workshop start pad. The drill and saved controller continue. The browser and GitHub trainers share the change under `woodland-quick-reset-v1`.
 
 The simulator shows **Open GONK V15** beside answers that need a lookup. The link opens the current face in a new tab and leaves the simulator open. The browser renders this fallback after the trainer’s startup boundary.
+
+### Balance Test — December 13, 2026
+
+The Balance Test gives each live robot an individual platform and tracks a 20-second streak. The 25/50/100 beginner cases were verified at 26/51/101 unique platforms, including Main Gonkbot. Fell-off attempts restart on their own pad. The saved yard and active controller persist when entering or exiting the drill. The quick overview uses instanced models for distant beginners. The browser worker and hosted trainer evaluate the platform scenario under `woodland-balance-v1`.

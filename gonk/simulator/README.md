@@ -29,3 +29,5 @@ Boulder contacts and phone depth readings use the visible faceted rock shapes. *
 Check the **GitHub training** readout for the total candidates, the last saved time in your timezone, and how many candidates that batch added. The device can be off while GitHub trains.
 
 After a fall, GONK gets upright on the next simulation step and continues the current activity. When blocked, he uses a nearby clear spot or a clear workshop start pad. Falls still count during training.
+
+**Balance Test** gives Main Gonkbot and each beginner one raised platform. Each robot tries to stay on its own platform for 20 seconds through small disturbances. A fall resets that attempt on the same platform. Creating and deleting beginners updates the platform count. **Exit Balance Test** returns to the saved yard activity. Both the browser and GitHub trainers score a platform trial.
