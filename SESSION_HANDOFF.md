@@ -368,3 +368,5 @@ GitHub Actions still schedules training at minutes 17 and 47 every hour. Its act
 ### Immediate fall recovery — December 13, 2026
 
 Main Gonkbot and beginners reset upright on the next 32 ms simulation step after a fall. The simulator records falls and impact, then tries the same spot, a nearby clear pose, and finally a clear workshop start pad. The drill and saved controller continue. The browser and GitHub trainers share the change under `woodland-quick-reset-v1`.
+
+The simulator shows **Open GONK V15** beside answers that need a lookup. The link opens the current face in a new tab and leaves the simulator open. The browser renders this fallback after the trainer’s startup boundary.

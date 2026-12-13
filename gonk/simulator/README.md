@@ -1,6 +1,6 @@
 # GONKbot Motion Lab
 
-The simulator is at [GONKbot Motion Lab](https://blakewmumford-svg.github.io/DirtbikeGame/gonk/simulator/). The original [GONK V14](https://blakewmumford-svg.github.io/DirtbikeGame/gonk/v14/) has its own link.
+The simulator is at [GONKbot Motion Lab](https://blakewmumford-svg.github.io/DirtbikeGame/gonk/simulator/). The simulator sends questions that need a lookup to [GONK V15](https://blakewmumford-svg.github.io/DirtbikeGame/gonk/v15/).
 
 GitHub Pages deploys automatically when a commit changes the simulator on `main`. To edit from a browser, use [GitHub's editor](https://github.com/blakewmumford-svg/DirtbikeGame/edit/main/gonk/simulator/index.html) and choose **Commit changes**.
 
