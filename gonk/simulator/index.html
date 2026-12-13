@@ -39,6 +39,9 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 #beginnerList{display:flex;gap:6px;min-width:0;overflow-x:auto;padding:1px 2px 4px}
 .beginner-card{display:grid;gap:4px;flex:none;text-align:center}
 .beginner-card strong{color:#ffd19d;font-size:.82rem;padding:3px 8px}
+.beginner-actions{display:flex;justify-content:center;gap:4px}
+.hold-save{user-select:none;-webkit-touch-callout:none}
+.hold-save[data-holding]{background:#425b3a;border-color:#bed383}
 .robot-actions{display:flex;flex-wrap:wrap;gap:6px;flex-shrink:0}
 @media(max-width:520px){.robot-controls{flex-wrap:wrap}.robot-actions,#beginnerList{max-width:100%}}
 #savedRobots{color:#edf1e0;background:#19211a;border:1px solid #687568;border-radius:12px;width:min(520px,calc(100% - 24px));max-height:82vh;padding:16px}
@@ -61,7 +64,7 @@ main{max-width:1600px;padding:clamp(10px,1.8vw,25px)}
 </section></header>
 <dialog id="savedRobots" aria-labelledby="savedRobotsTitle">
 <div class="row"><h2 id="savedRobotsTitle">Saved Robots</h2><form method="dialog"><button>Close</button></form></div>
-<p><small>Beginners are saved on this browser. Their GitHub training slots keep testing controllers while you’re away.</small></p>
+<p><small>Hold Save on a beginner’s card to keep it in this browser and assign an available GitHub training slot.</small></p>
 <ul id="savedRobotList"></ul>
 </dialog>
 <div class="layout"><article><div class="view" id="view"><span class="badge" id="badge">Starting simulator</span><div id="graphicsState" role="status" hidden></div><div class="qa"><div class="row"><small id="questionRobot">Main Gonkbot</small><output id="nextQuestion">2:00</output></div><p id="prompt"></p><p id="response" aria-live="polite"></p><a id="lookupLink" href="../v15/" target="_blank" rel="noopener" hidden>Open GONK V15</a><button id="askGonk" type="button" aria-expanded="false" aria-controls="manualQuestionForm">Ask GONK</button><form id="manualQuestionForm" hidden><input id="manualQuestion" name="question" aria-label="Your question" placeholder="What is 7 times 8?" maxlength="180" required><button type="submit">Ask</button><button id="voiceQuestion" type="button" aria-pressed="false" aria-label="Talk to GONK">🎙 Talk</button><small id="voiceQuestionStatus" role="status"></small></form></div></div><footer><small>Drag to orbit · Shift + scroll to zoom</small><output id="speedRead"></output><small id="resumeState"></small><small id="beginnerState" role="status"></small><small id="awakeState" role="status"></small></footer></article><aside>
@@ -3656,6 +3659,8 @@ function renumberBeginners(){
     bot.name=name;
     bot.nameLabel.nodeValue=name;
     bot.watch.setAttribute('aria-label','Go to '+name);
+    bot.saveButton?.setAttribute('aria-label','Hold Save for '+name);
+    bot.deleteButton?.setAttribute('aria-label','Delete temporary '+name);
     const map=bot.nameplate.material.map, canvas=map.image;
     paintSign(canvas.getContext('2d'),canvas.width,canvas.height,name,beginnerInk,beginnerSignBackground);
     map.needsUpdate=true;
@@ -3678,8 +3683,8 @@ function addBeginner(saved=null){
     if(spawn)Object.assign(state,spawn);
   }
   state.drill=false;state.nextQuestion=Infinity;
-  const slot=saved?saved.slot:nextTrainingSlot();
-  const storageKey=saved?.key??beginnerSavePrefix+crypto.randomUUID();
+  const slot=saved?.slot??null;
+  const storageKey=saved?.key??null;
   const createdAt=saved?.createdAt??Date.now();
   const controller=beginnerController(saved?.training,slot??id);
   if(demo.questionPending)queueQuestion(state,demo.question,demo.questionText);
@@ -3713,7 +3718,7 @@ function addBeginner(saved=null){
   const bot={
     id,seed,name,state,questions:[],training:controller,rig,copiedChassis,pivot:counterpart(balancePivot),
     storageKey,createdAt,slot,cloudTests:saved?.cloudTests??0,
-    cloudRound:saved?saved.cloudRound:cloudCheckpoint?.beginners?.slots?.[slot]?.round??null,
+    cloudRound:saved?.cloudRound??null,trainingSince:saved?.trainingSince??createdAt,
     lastMission:saved?.mission??null,
     legs:legs.map(leg=>Object.fromEntries(Object.entries(leg).map(([key,node])=>[key,counterpart(node)]))),
     eyes:eyes.map(counterpart),mouth:counterpart(catMouth),shell,nameplate,card,nameLabel,watch,stats
@@ -3725,15 +3730,89 @@ function addBeginner(saved=null){
     rebuildBalancePlatforms();
   }
   if(!saved){
-    if(saveBeginner(bot,true))el('beginnerState').textContent=name+' saved.';
+    addTemporaryControls(bot);
+    el('beginnerState').textContent=name+' is temporary. Hold Save to keep it.';
   }
   syncBeginnerTraining(bot);
   renderBeginner(bot,true);
 }
+function addTemporaryControls(bot){
+  const actions=document.createElement('div');
+  actions.className='beginner-actions';
+  const save=document.createElement('button'), remove=document.createElement('button');
+  save.type=remove.type='button';
+  save.className='hold-save';
+  save.textContent='Hold Save';
+  remove.textContent='Delete';
+  save.setAttribute('aria-label','Hold Save for '+bot.name);
+  remove.setAttribute('aria-label','Delete temporary '+bot.name);
+  remove.onclick=()=>{if(!bot.storageKey)removeBeginner(bot.id)};
+  actions.append(save,remove);
+  bot.card.insertBefore(actions,bot.stats);
+  Object.assign(bot,{saveButton:save,deleteButton:remove});
+  let press=null;
+  function cancel(){
+    press=null;
+    delete save.dataset.holding;
+  }
+  function start(input){
+    if(press)return;
+    press={input,start:performance.now()};
+    save.dataset.holding='';
+  }
+  function finish(input){
+    if(press?.input!==input)return;
+    const held=performance.now()-press.start;
+    cancel();
+    if(held>=650){
+      if(keepBeginner(bot))actions.remove();
+    }else el('beginnerState').textContent='Hold Save for about a second to keep '+bot.name+'.';
+  }
+  save.onpointerdown=event=>{if(event.button===0)start(event.pointerId)};
+  save.onpointerup=event=>finish(event.pointerId);
+  save.onpointerleave=save.onpointercancel=save.onblur=cancel;
+  save.onpointermove=event=>{
+    if(press?.input!==event.pointerId)return;
+    const bounds=save.getBoundingClientRect();
+    if(event.clientX<bounds.left||event.clientX>bounds.right||
+      event.clientY<bounds.top||event.clientY>bounds.bottom)cancel();
+  };
+  save.oncontextmenu=event=>event.preventDefault();
+  save.onkeydown=event=>{
+    if(event.key!==' '&&event.key!=='Enter')return;
+    event.preventDefault();
+    if(!event.repeat)start(event.key);
+  };
+  save.onkeyup=event=>{
+    if(event.key!==' '&&event.key!=='Enter')return;
+    event.preventDefault();
+    finish(event.key);
+  };
+  // Assistive technology can activate the button without pointer or key events.
+  save.onclick=event=>{
+    if(event.detail===0&&window.confirm('Save '+bot.name+'?')&&keepBeginner(bot))actions.remove();
+  };
+}
+function keepBeginner(bot){
+  if(bot.storageKey||!beginners.has(bot.id))return false;
+  const slot=nextTrainingSlot();
+  bot.storageKey=beginnerSavePrefix+crypto.randomUUID();
+  bot.slot=slot;
+  bot.cloudRound=cloudCheckpoint?.beginners?.slots?.[slot]?.round??null;
+  bot.trainingSince=Date.now();
+  if(!saveBeginner(bot,true)){
+    bot.storageKey=bot.slot=bot.cloudRound=null;
+    return false;
+  }
+  bot.saveButton=bot.deleteButton=null;
+  bot.watch.focus({preventScroll:true});
+  el('beginnerState').textContent=bot.name+' saved.';
+  return true;
+}
 function removeBeginner(id,erase=true){
   const bot=beginners.get(id);
   if(!bot)return;
-  if(erase){
+  if(erase&&bot.storageKey){
     try{localStorage.removeItem(bot.storageKey)}catch{
       el('beginnerState').textContent='Could not delete this robot from browser storage.';
       return;
@@ -3999,10 +4078,11 @@ function beginnerController(saved,lineage){
   if(saved?.map!==mapRevision||!Number.isFinite(state.score)||!Number.isFinite(state.initial)){
     state.score=state.initial=null;
   }
-  state.lineage=1001+lineage;
+  state.lineage=Number.isSafeInteger(saved?.lineage)?saved.lineage:1001+lineage;
   return state;
 }
 function saveBeginner(bot,create=false){
+  if(!bot.storageKey)return false;
   try{
     const previous=localStorage.getItem(bot.storageKey);
     if(!create&&previous===null)return;
@@ -4015,7 +4095,7 @@ function saveBeginner(bot,create=false){
     const best=validBeginnerController(other)&&other.map===mapRevision
       &&Number.isFinite(other.score)&&(training.score===null||other.score>training.score)?other:training;
     const record={
-      seed:bot.seed,createdAt:bot.createdAt,slot:bot.slot,
+      seed:bot.seed,createdAt:bot.createdAt,trainingSince:bot.trainingSince,slot:bot.slot,
       cloudRound:Math.max(bot.cloudRound??-1,saved?.cloudRound??-1),
       cloudTests:Math.max(bot.cloudTests,saved?.cloudTests??0),
       training:{...best,round:Math.max(training.round,other?.round??0)},mission:bot.lastMission
@@ -4051,7 +4131,7 @@ function syncBeginnerTraining(bot){
   if(!validBeginnerController(result)||!Number.isFinite(result.score)||result.map!==mapRevision)return;
   const savedAt=Date.parse(result.savedAt);
   if(!Number.isFinite(savedAt))return;
-  if(savedAt<=bot.createdAt){
+  if(savedAt<=bot.trainingSince){
     if(bot.cloudRound===null){bot.cloudRound=result.round;saveBeginner(bot)}
     return;
   }
@@ -4074,10 +4154,10 @@ function beginnerAge(createdAt){
 function renderSavedRobots(){
   const list=el('savedRobotList');
   list.replaceChildren();
-  const robots=Array.from(beginners.values()).sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
+  const robots=Array.from(beginners.values()).filter(bot=>bot.storageKey).sort((a,b)=>a.createdAt-b.createdAt||a.id-b.id);
   if(!robots.length){
     const row=document.createElement('li');
-    row.textContent='Create a beginner to save it here.';
+    row.textContent='Hold Save on a beginner’s card to add it here.';
     list.append(row);
     return;
   }
