@@ -30,8 +30,8 @@ try {
 } catch (error) {
   if (error.code !== 'ENOENT') throw error;
 }
-const limit = Number(process.argv[2] ?? 60);
-if (!Number.isInteger(limit) || limit < 1 || limit > 2000) {
+const batchSize = Number(process.argv[2] ?? 60);
+if (!Number.isInteger(batchSize) || batchSize < 1 || batchSize > 2000) {
   throw Error('Candidate count must be an integer from 1 to 2000.');
 }
 const fresh = runInContext('fresh()', vm);
@@ -41,6 +41,15 @@ vm.trainingState = valid && saved.schema === 1 && saved.model === model
   ? saved.state
   : { ...fresh, round:valid&&Number.isSafeInteger(saved.state.round)?saved.state.round:0, weights:valid?weights:fresh.weights };
 
+// GitHub can skip or delay scheduled starts. Make up the missed work in the
+// next run, within the existing four-minute compute budget.
+const halfHour = 30 * 60 * 1000;
+const lastSave = Date.parse(saved?.trainedAt);
+const elapsedSlots = Number.isFinite(lastSave) ? Math.floor((Date.now() - lastSave) / halfHour) : 1;
+const batches = process.argv.includes('--catch-up') ? Math.max(1, Math.min(4, elapsedSlots)) : 1;
+const limit = Math.min(2000, batchSize * batches);
+const startingRound = vm.trainingState.round;
+console.log('Training budget: ' + limit + ' candidates across ' + batches + ' batch' + (batches === 1 ? '' : 'es'));
 const start = performance.now();
 for (let i = 0; i < limit; i++) {
   vm.trainingState = runInContext('evaluateCandidate(trainingState)', vm);
@@ -54,6 +63,7 @@ vm.hostedMission = saved?.mission ?? null;
 const mission = runInContext('advanceHostedMission(hostedMission, trainingState.weights)', vm);
 if (!mission) throw Error('Training produced no usable yard position.');
 writeFileSync(checkpoint, JSON.stringify({
-  schema: 1, model, trainedAt: new Date().toISOString(), state, mission
+  schema: 1, model, trainedAt: new Date().toISOString(),
+  batchCandidates: state.round - startingRound, state, mission
 }, null, 2) + '\n');
 console.log('Saved candidate ' + state.round + ' with best score ' + state.score.toFixed(2));

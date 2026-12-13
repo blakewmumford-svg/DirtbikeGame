@@ -41,7 +41,7 @@ jobs:
           node-version: '22'
       - name: Train the GONK simulator and save progress
         run: |
-          node scripts/train-gonk.mjs 60
+          node scripts/train-gonk.mjs 60 --catch-up
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add gonk/simulator/training.json

@@ -8,7 +8,7 @@ To publish automatically from local file saves, run `node scripts/watch-gonk-pub
 
 Tap **Ask GONK**, then **Talk**, in Chrome to ask one spoken question. The browser may use its speech recognition service. The simulator sends no question audio or transcript to GitHub.
 
-GitHub Actions trains the simulated controller every 30 minutes and publishes its saved progress with the simulator. Each run evaluates up to 60 candidates and stores the best score and settings in `training.json`. Each run also advances and saves a simulated yard position. On open, the page can resume from the newer GitHub run or its last saved device position. GitHub can delay scheduled runs. The simulator also keeps separate local training progress in browser storage.
+GitHub Actions schedules simulator training every 30 minutes and publishes its saved progress with the simulator. A normal batch evaluates up to 60 candidates. A late run can target up to four batches within its compute budget. The best score and settings are stored in `training.json`. Each run also advances and saves a simulated yard position. On open, the page can resume from the newer GitHub run or its last saved device position. GitHub can delay scheduled runs. The simulator also keeps separate local training progress in browser storage.
 
 The woodland loop extends the course beyond the original yard. Training now rewards progress into the woodland as well as following, balance, and obstacle avoidance. When the course changes, the trainer keeps the saved controller and candidate count and measures it against the new terrain.
 
@@ -25,3 +25,5 @@ The far end of the woodland loop has a snowy ridge with patches of bare ice. Sno
 Boulder contacts and phone depth readings use the visible faceted rock shapes. **Show hitboxes** draws those same shapes so you can see the clearance around the rocks.
 
 **Step Practice** starts GONK in a separate lane with staggered wheel bumps, a ramp up to three low step-downs, and two low crossing beams. The trainer evaluates straight and slightly angled starts in this lane and rewards reaching the end.
+
+Check the **GitHub training** readout for the total candidates, the last saved time in your timezone, and how many candidates that batch added. The device can be off while GitHub trains.
