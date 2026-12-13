@@ -54,6 +54,8 @@ jobs:
           cp dirtbike_wheelie_landing_fixed.html _site/index.html
           mkdir -p _site/gonk
           cp gonk/index.html _site/gonk/index.html
+          mkdir -p _site/gonk/v14
+          cp gonk/v14/index.html _site/gonk/v14/index.html
           mkdir -p _site/gonk/simulator
           cp gonk/simulator/index.html gonk/simulator/training.json _site/gonk/simulator/
           version=$(sed -n 's/.*G O N K \/ \([0-9][0-9]*\).*/\1/p' gonk/index.html | head -1)

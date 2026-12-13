@@ -354,3 +354,7 @@ The outline of each boulder now determines collision for the body and wheels, th
 ### Step Practice — December 12, 2026
 
 Added a practice lane with staggered left and right bumps, three beveled 5 cm step-downs, and two low crossing beams. Tap **Step Practice** to send Main Gonkbot and any beginners into the drill. Releasing the guide rover exits the drill. Two dedicated training runs reward getting farther down the lane. `woodland-steps-v1` migrates the existing controller, position, and candidate count.
+
+### GONK V15 face — December 13, 2026
+
+The small robot face at `gonk/index.html` is V15. It adds an omega-shaped mouth with a slight tilt in Curious and Grumpy. Its shape stays fixed through the sound and blink animations. The original face is preserved in `gonk/v14/index.html` and is published at `gonk/v14/`. Pages also publishes the current face at `gonk/` and its versioned URL `gonk/v15/`.
