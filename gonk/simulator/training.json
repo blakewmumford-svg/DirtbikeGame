@@ -1,11 +1,11 @@
 {
   "schema": 1,
   "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-  "trainedAt": "2027-01-01T22:59:51.528Z",
+  "trainedAt": "2027-01-02T03:33:02.261Z",
   "batchCandidates": 240,
   "state": {
     "map": "woodland-saved-robots-v1",
-    "round": 22113,
+    "round": 22353,
     "weights": [
       1.9028284042142332,
       1.7529145408384497,
@@ -23,46 +23,46 @@
   "mission": {
     "version": 1,
     "map": "woodland-saved-robots-v1",
-    "savedAt": 1798844307015,
-    "seed": 866202961,
+    "savedAt": 1798860692569,
+    "seed": 1717741701,
     "rover": {
-      "x": -5.485025004944,
-      "z": 21.509348824934495,
-      "yaw": 3.631655940114989,
-      "time": 217.4080000000193,
+      "x": -4.060781557647142,
+      "z": 16.84809880287399,
+      "yaw": -0.9599282709904563,
+      "time": 52.35199999999778,
       "travel": 0,
-      "left": 0.509754043914382,
-      "right": 0.40228726986798213,
-      "groundSpeed": 0.266119952761858,
+      "left": 2.495677395992458,
+      "right": 2.4862664597787534,
+      "groundSpeed": 1.31637932806055,
       "wetLoss": 0,
       "waterContact": 0,
       "mudContact": 0,
-      "tilt": 0.01824710247600498,
-      "pitchRate": 0.052503405176790356,
-      "crouch": 0.5299999999924931,
-      "imuPitch": 0.0445798440544477,
-      "gyro": 0.18196878320433066,
-      "imuBias": 0.0066944369638804345,
-      "motor": 0.45602065689118204,
+      "tilt": -0.10908329741149791,
+      "pitchRate": 0.013685826433345618,
+      "crouch": 0.5299999999999929,
+      "imuPitch": -0.14469239875180914,
+      "gyro": 0.003376728984846894,
+      "imuBias": 0.004016707943519577,
+      "motor": 2.4909719278856057,
       "image": null,
       "nextFrame": 0,
-      "reverseUntil": 50.58399999999801,
-      "turnUntil": 51.033999999998,
+      "reverseUntil": 46.9999999999984,
+      "turnUntil": 47.4499999999984,
       "escapeTurn": 1,
       "fallAngle": -1,
-      "maxFall": 0.7783016123377752,
+      "maxFall": 0.7519683639499686,
       "catching": false,
       "catchCount": 9,
       "catchPower": 0,
-      "bias": -0.12960170596837997,
-      "grip": 0.6840530565031804,
-      "seenRange": 2.3657855954082505,
-      "seenAngle": 0.06966759148750253,
-      "nextSample": 217.60464888288894,
+      "bias": -0.1353849171102047,
+      "grip": 0.6338281241129152,
+      "seenRange": 4.323242635290652,
+      "seenAngle": 0.006100836890928024,
+      "nextSample": 52.36258707523871,
       "contact": 0,
-      "falls": 2,
-      "good": 102.84799999999223,
-      "error": 371.67291783907,
+      "falls": 4,
+      "good": 29.888000000000023,
+      "error": 65.86463508464264,
       "bumpClock": 0,
       "fallClock": 0,
       "fallImpact": false,
@@ -72,15 +72,15 @@
       "guideYaw": -1.5707963267948966,
       "guideReleased": false,
       "entryTravel": 0,
-      "waypoint": 31,
+      "waypoint": 12,
       "stepWaypoint": -1,
       "stepComplete": false,
-      "furthestZone": 1,
-      "woodlandSeconds": 110.3679999999914,
+      "furthestZone": 0,
+      "woodlandSeconds": 0,
       "ground": {
-        "left": -0.17223635661295184,
-        "right": -0.14253149919626726,
-        "mean": -0.15738392790460953
+        "left": 0.43294954423951504,
+        "right": 0.28143653879008573,
+        "mean": 0.35719304151480036
       },
       "drill": false,
       "grappleClock": 1.9200000000000015,
@@ -94,22 +94,23 @@
       "grappleMisses": 0,
       "relocations": 0,
       "relocatedUntil": 0,
-      "recoveredUntil": 51.50399999999801,
-      "nextQuestion": 240,
-      "questionAt": 120.03199999999033,
+      "recoveredUntil": 47.9199999999984,
+      "nextQuestion": 120,
+      "questionAt": 0,
       "answerUntil": 0,
-      "answers": 1,
+      "answers": 0,
       "missed": 0,
       "wheelTurn": [
-        1243.0657333440015,
-        1115.564845282371
+        213.50785780471716,
+        205.9664360073017
       ],
       "blocked": 0,
-      "dropout": true,
-      "responseCount": 0,
+      "dropout": false,
+      "tetherLength": 0.8143827552412792,
       "question": -1,
       "reply": "",
       "questionPending": false,
+      "responseCount": 0,
       "responseMood": "neutral",
       "fallPose": null
     }
@@ -119,7 +120,7 @@
     "slots": [
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.969117296000477,
           0.6979909901972862,
@@ -135,11 +136,11 @@
         "initial": -230.69421500908942,
         "lineage": 1,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:31.106Z"
+        "savedAt": "2027-01-02T03:31:36.621Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3420337238106876,
           0.6764321282878519,
@@ -155,11 +156,11 @@
         "initial": -230.69421500908942,
         "lineage": 2,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:31.884Z"
+        "savedAt": "2027-01-02T03:31:37.522Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9212995105865411,
           4.2,
@@ -175,11 +176,11 @@
         "initial": -230.69421500908942,
         "lineage": 3,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:32.976Z"
+        "savedAt": "2027-01-02T03:31:38.470Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3513271341607906,
           1.0254666813462976,
@@ -195,11 +196,11 @@
         "initial": -230.69421500908942,
         "lineage": 4,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:33.772Z"
+        "savedAt": "2027-01-02T03:31:39.272Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.0363983223547695,
           0.910033765397966,
@@ -215,11 +216,11 @@
         "initial": -230.69421500908942,
         "lineage": 5,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:34.802Z"
+        "savedAt": "2027-01-02T03:31:40.077Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.0489222677322105,
           0.5175063580274583,
@@ -235,11 +236,11 @@
         "initial": -230.69421500908942,
         "lineage": 6,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:35.454Z"
+        "savedAt": "2027-01-02T03:31:40.877Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.6851861801687629,
           1.5783687653830274,
@@ -255,11 +256,11 @@
         "initial": -230.69421500908942,
         "lineage": 7,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:36.147Z"
+        "savedAt": "2027-01-02T03:31:41.622Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1418069227128287,
           1.6783763548675923,
@@ -275,31 +276,31 @@
         "initial": -230.69421500908942,
         "lineage": 8,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:36.753Z"
+        "savedAt": "2027-01-02T03:31:42.553Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
-          1.6936169664328922,
-          1.125497936597094,
-          2.4,
-          0.6233682751285379,
-          0.0173233925845474,
-          1.8968321310924365,
-          21.020248912554234,
-          4.831409007797483,
-          1.1498134358320387
+          1.794747929372825,
+          0.9271435684710743,
+          2.1819831765443087,
+          0.6447068317912055,
+          0.011291721529886126,
+          1.7386937466505914,
+          22,
+          4.858176883514971,
+          1.2083529819268735
         ],
-        "score": 77.21367771975201,
+        "score": 79.9411274831858,
         "initial": -230.69421500908942,
         "lineage": 9,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:37.397Z"
+        "savedAt": "2027-01-02T03:31:43.251Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3401831817699135,
           0.5660080739492546,
@@ -315,11 +316,11 @@
         "initial": -230.69421500908942,
         "lineage": 10,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:38.313Z"
+        "savedAt": "2027-01-02T03:31:43.980Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9773293979186564,
           0.8650356580875815,
@@ -335,11 +336,11 @@
         "initial": -230.69421500908942,
         "lineage": 11,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:38.921Z"
+        "savedAt": "2027-01-02T03:31:45.297Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           2.8622135512437676,
@@ -355,11 +356,11 @@
         "initial": -230.69421500908942,
         "lineage": 12,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:39.703Z"
+        "savedAt": "2027-01-02T03:31:46.072Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2558137248922137,
           2.024775833899156,
@@ -375,11 +376,11 @@
         "initial": -230.69421500908942,
         "lineage": 13,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:40.497Z"
+        "savedAt": "2027-01-02T03:31:46.919Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           0.9229468910116703,
@@ -395,11 +396,11 @@
         "initial": -230.69421500908942,
         "lineage": 14,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:41.890Z"
+        "savedAt": "2027-01-02T03:31:47.613Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1759734301278366,
           3.3883702900502826,
@@ -415,11 +416,11 @@
         "initial": -230.69421500908942,
         "lineage": 15,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:42.586Z"
+        "savedAt": "2027-01-02T03:31:48.428Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.883607840029057,
           4.068931386480108,
@@ -435,11 +436,11 @@
         "initial": -230.69421500908942,
         "lineage": 16,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:43.264Z"
+        "savedAt": "2027-01-02T03:31:49.236Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.42568608959065746,
           2.489767684014514,
@@ -455,11 +456,11 @@
         "initial": -230.69421500908942,
         "lineage": 17,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:43.875Z"
+        "savedAt": "2027-01-02T03:31:49.960Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3744077308592388,
           2.6208812850043177,
@@ -475,11 +476,11 @@
         "initial": -230.69421500908942,
         "lineage": 18,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:44.556Z"
+        "savedAt": "2027-01-02T03:31:51.089Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.5336483315438965,
           3.316452910247259,
@@ -495,11 +496,11 @@
         "initial": -230.69421500908942,
         "lineage": 19,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:45.271Z"
+        "savedAt": "2027-01-02T03:31:52.211Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.590942999861436,
           1.0492855682596565,
@@ -515,11 +516,11 @@
         "initial": -230.69421500908942,
         "lineage": 20,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:45.938Z"
+        "savedAt": "2027-01-02T03:31:53.040Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.5967026431425473,
           2.7759740622155373,
@@ -535,31 +536,31 @@
         "initial": -230.69421500908942,
         "lineage": 21,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:46.753Z"
+        "savedAt": "2027-01-02T03:31:54.237Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
-          2,
+          1.969305819629226,
           0.4,
-          2.1907821461185812,
-          0.9734660665504634,
-          0.18390709586814044,
-          1.8020044291345403,
+          2.243725486546755,
+          0.9830423197383061,
+          0.23369774120394138,
+          1.7120326282968745,
           22,
-          4.75450418764702,
-          0.5245753752347083
+          4.97280274767871,
+          0.5738543578237296
         ],
-        "score": 53.484104674636065,
+        "score": 57.887961092652915,
         "initial": -230.69421500908942,
         "lineage": 22,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:47.490Z"
+        "savedAt": "2027-01-02T03:31:54.958Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3993769188695588,
           3.3063339971788226,
@@ -575,11 +576,11 @@
         "initial": -230.69421500908942,
         "lineage": 23,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:48.284Z"
+        "savedAt": "2027-01-02T03:31:56.106Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.6111245760780295,
           1.918743841767311,
@@ -595,11 +596,11 @@
         "initial": -230.69421500908942,
         "lineage": 24,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:50.328Z"
+        "savedAt": "2027-01-02T03:31:57.644Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.35255956331454225,
           3.5003382060592996,
@@ -615,11 +616,11 @@
         "initial": -230.69421500908942,
         "lineage": 25,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:51.063Z"
+        "savedAt": "2027-01-02T03:31:58.399Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9666717669880018,
           3.1200633885394784,
@@ -635,11 +636,11 @@
         "initial": -230.69421500908942,
         "lineage": 26,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:51.829Z"
+        "savedAt": "2027-01-02T03:31:59.328Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1303300644082481,
           3.28701707028877,
@@ -655,11 +656,11 @@
         "initial": -230.69421500908942,
         "lineage": 27,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:52.725Z"
+        "savedAt": "2027-01-02T03:32:00.280Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.433263770850841,
           2.8988926159217954,
@@ -675,11 +676,11 @@
         "initial": -230.69421500908942,
         "lineage": 28,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:53.435Z"
+        "savedAt": "2027-01-02T03:32:01.073Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.9113376072412357,
           2.393586846655234,
@@ -695,11 +696,11 @@
         "initial": -230.69421500908942,
         "lineage": 29,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:54.116Z"
+        "savedAt": "2027-01-02T03:32:01.996Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.8597839649240486,
           2.375639309640974,
@@ -715,11 +716,11 @@
         "initial": -230.69421500908942,
         "lineage": 30,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:54.977Z"
+        "savedAt": "2027-01-02T03:32:02.735Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.6970202147625384,
           0.8701169803831725,
@@ -735,11 +736,11 @@
         "initial": -230.69421500908942,
         "lineage": 31,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:55.656Z"
+        "savedAt": "2027-01-02T03:32:03.481Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.9248870034697463,
           3.5810665933415295,
@@ -755,11 +756,11 @@
         "initial": -230.69421500908942,
         "lineage": 32,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:56.416Z"
+        "savedAt": "2027-01-02T03:32:04.208Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           0.7381832558326422,
@@ -775,11 +776,11 @@
         "initial": -230.69421500908942,
         "lineage": 33,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:57.411Z"
+        "savedAt": "2027-01-02T03:32:05.040Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.994223791428376,
           1.0605025758398692,
@@ -795,11 +796,11 @@
         "initial": -230.69421500908942,
         "lineage": 34,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:00.012Z"
+        "savedAt": "2027-01-02T03:32:05.849Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.6147925800131635,
           0.5610404853895307,
@@ -815,11 +816,11 @@
         "initial": -230.69421500908942,
         "lineage": 35,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:00.945Z"
+        "savedAt": "2027-01-02T03:32:06.666Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           2.691749102785252,
@@ -835,11 +836,11 @@
         "initial": -230.69421500908942,
         "lineage": 36,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:01.644Z"
+        "savedAt": "2027-01-02T03:32:07.432Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.39568110983236693,
           0.4,
@@ -855,11 +856,11 @@
         "initial": -230.69421500908942,
         "lineage": 37,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:02.293Z"
+        "savedAt": "2027-01-02T03:32:08.617Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           3.278408525951207,
@@ -875,11 +876,11 @@
         "initial": -230.69421500908942,
         "lineage": 38,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:02.997Z"
+        "savedAt": "2027-01-02T03:32:09.444Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.637502668639412,
           0.5165032668225468,
@@ -895,11 +896,11 @@
         "initial": -230.69421500908942,
         "lineage": 39,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:03.779Z"
+        "savedAt": "2027-01-02T03:32:10.214Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.5525093721770682,
           1.814057850284502,
@@ -915,11 +916,11 @@
         "initial": -230.69421500908942,
         "lineage": 40,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:04.446Z"
+        "savedAt": "2027-01-02T03:32:11.103Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.8439060180913658,
           0.4,
@@ -935,11 +936,11 @@
         "initial": -230.69421500908942,
         "lineage": 41,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:05.041Z"
+        "savedAt": "2027-01-02T03:32:12.167Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9124157311911694,
           2.125058089256287,
@@ -955,11 +956,11 @@
         "initial": -230.69421500908942,
         "lineage": 42,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:05.819Z"
+        "savedAt": "2027-01-02T03:32:12.901Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.5078925098844338,
           2.5591179079469293,
@@ -975,11 +976,11 @@
         "initial": -230.69421500908942,
         "lineage": 43,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:06.672Z"
+        "savedAt": "2027-01-02T03:32:13.686Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.22502831500023604,
           2.7266468049399557,
@@ -995,11 +996,11 @@
         "initial": -230.69421500908942,
         "lineage": 44,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:07.401Z"
+        "savedAt": "2027-01-02T03:32:14.430Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2657840891587548,
           1.6101816713605075,
@@ -1015,11 +1016,11 @@
         "initial": -230.69421500908942,
         "lineage": 45,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:09.083Z"
+        "savedAt": "2027-01-02T03:32:15.257Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.7603385361272377,
           1.4748999022524807,
@@ -1035,11 +1036,11 @@
         "initial": -230.69421500908942,
         "lineage": 46,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:10.093Z"
+        "savedAt": "2027-01-02T03:32:16.093Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1526637975072958,
           3.187506690734998,
@@ -1055,11 +1056,11 @@
         "initial": -230.69421500908942,
         "lineage": 47,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:10.757Z"
+        "savedAt": "2027-01-02T03:32:16.872Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           1.9422042019339276,
@@ -1075,11 +1076,11 @@
         "initial": -230.69421500908942,
         "lineage": 48,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:11.758Z"
+        "savedAt": "2027-01-02T03:32:18.304Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.195275760449935,
           0.9003756622523071,
@@ -1095,11 +1096,11 @@
         "initial": -230.69421500908942,
         "lineage": 49,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:12.621Z"
+        "savedAt": "2027-01-02T03:32:19.059Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.7967711922856981,
           2.2436153787672515,
@@ -1115,11 +1116,11 @@
         "initial": -230.69421500908942,
         "lineage": 50,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:13.242Z"
+        "savedAt": "2027-01-02T03:32:19.849Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.624944474956952,
           0.854425337356515,
@@ -1135,11 +1136,11 @@
         "initial": -230.69421500908942,
         "lineage": 51,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:13.956Z"
+        "savedAt": "2027-01-02T03:32:20.624Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           1.2731164458077395,
@@ -1155,11 +1156,11 @@
         "initial": -230.69421500908942,
         "lineage": 52,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:14.613Z"
+        "savedAt": "2027-01-02T03:32:21.574Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.232191922411788,
           1.9368482914101335,
@@ -1175,11 +1176,11 @@
         "initial": -230.69421500908942,
         "lineage": 53,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:15.463Z"
+        "savedAt": "2027-01-02T03:32:22.420Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           4.2,
@@ -1195,11 +1196,11 @@
         "initial": -230.69421500908942,
         "lineage": 54,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:16.145Z"
+        "savedAt": "2027-01-02T03:32:23.221Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3462222532909363,
           3.7665419331397865,
@@ -1215,11 +1216,11 @@
         "initial": -230.69421500908942,
         "lineage": 55,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:16.887Z"
+        "savedAt": "2027-01-02T03:32:24.131Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.6652760784823913,
           0.8789556669723244,
@@ -1235,11 +1236,11 @@
         "initial": -230.69421500908942,
         "lineage": 56,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:17.574Z"
+        "savedAt": "2027-01-02T03:32:24.910Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.7996068486790172,
           2.2725929973702876,
@@ -1255,11 +1256,11 @@
         "initial": -230.69421500908942,
         "lineage": 57,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:18.224Z"
+        "savedAt": "2027-01-02T03:32:25.835Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3089757377896456,
           2.6836330684153364,
@@ -1275,11 +1276,11 @@
         "initial": -230.69421500908942,
         "lineage": 58,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:19.015Z"
+        "savedAt": "2027-01-02T03:32:26.578Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.6029165074136107,
           3.686459208453074,
@@ -1295,11 +1296,11 @@
         "initial": -230.69421500908942,
         "lineage": 59,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:19.742Z"
+        "savedAt": "2027-01-02T03:32:27.396Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.293923314910382,
           0.6503773048333824,
@@ -1315,11 +1316,11 @@
         "initial": -230.69421500908942,
         "lineage": 60,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:20.393Z"
+        "savedAt": "2027-01-02T03:32:28.187Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3891344838317017,
           0.9097346580689767,
@@ -1335,11 +1336,11 @@
         "initial": -230.69421500908942,
         "lineage": 61,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:21.086Z"
+        "savedAt": "2027-01-02T03:32:28.936Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.7457249879073353,
           1.0407035526540132,
@@ -1355,11 +1356,11 @@
         "initial": -230.69421500908942,
         "lineage": 62,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:22.007Z"
+        "savedAt": "2027-01-02T03:32:29.706Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           3.0163418388022114,
@@ -1375,11 +1376,11 @@
         "initial": -230.69421500908942,
         "lineage": 63,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:22.694Z"
+        "savedAt": "2027-01-02T03:32:30.473Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.0298019910196308,
           4.2,
@@ -1395,11 +1396,11 @@
         "initial": -230.69421500908942,
         "lineage": 64,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:23.390Z"
+        "savedAt": "2027-01-02T03:32:31.289Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1785959149217236,
           0.9467301301192492,
@@ -1415,11 +1416,11 @@
         "initial": -230.69421500908942,
         "lineage": 65,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:24.079Z"
+        "savedAt": "2027-01-02T03:32:32.105Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.30311599573725834,
           3.1078149737836798,
@@ -1435,11 +1436,11 @@
         "initial": -230.69421500908942,
         "lineage": 66,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:24.690Z"
+        "savedAt": "2027-01-02T03:32:33.921Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.9568527117460035,
           3.450119587294757,
@@ -1455,11 +1456,11 @@
         "initial": -230.69421500908942,
         "lineage": 67,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:25.698Z"
+        "savedAt": "2027-01-02T03:32:34.869Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1820395814520308,
           3.3709397755302493,
@@ -1475,11 +1476,11 @@
         "initial": -230.69421500908942,
         "lineage": 68,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:27.259Z"
+        "savedAt": "2027-01-02T03:32:35.720Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.7487536335387268,
           0.9149129722677171,
@@ -1495,11 +1496,11 @@
         "initial": -230.69421500908942,
         "lineage": 69,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:27.927Z"
+        "savedAt": "2027-01-02T03:32:36.505Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9206694327457807,
           1.2426080014184118,
@@ -1515,11 +1516,11 @@
         "initial": -230.69421500908942,
         "lineage": 70,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:28.584Z"
+        "savedAt": "2027-01-02T03:32:37.256Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.4291166646382772,
           1.2314205571543426,
@@ -1535,11 +1536,11 @@
         "initial": -230.69421500908942,
         "lineage": 71,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:29.482Z"
+        "savedAt": "2027-01-02T03:32:38.328Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9555346188670955,
           0.5961675371360036,
@@ -1555,11 +1556,11 @@
         "initial": -230.69421500908942,
         "lineage": 72,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:30.353Z"
+        "savedAt": "2027-01-02T03:32:39.038Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           3.3474654136439788,
@@ -1575,11 +1576,11 @@
         "initial": -230.69421500908942,
         "lineage": 73,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:31.384Z"
+        "savedAt": "2027-01-02T03:32:40.285Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.4233448094432242,
           2.190500094932504,
@@ -1595,11 +1596,11 @@
         "initial": -230.69421500908942,
         "lineage": 74,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:32.945Z"
+        "savedAt": "2027-01-02T03:32:42.135Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           1.8663513702508063,
@@ -1615,11 +1616,11 @@
         "initial": -230.69421500908942,
         "lineage": 75,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:33.653Z"
+        "savedAt": "2027-01-02T03:32:42.905Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.3235579438677523,
           0.7393282631216572,
@@ -1635,11 +1636,11 @@
         "initial": -230.69421500908942,
         "lineage": 76,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:34.298Z"
+        "savedAt": "2027-01-02T03:32:44.114Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.6802507856753655,
           1.5691454814970494,
@@ -1655,11 +1656,11 @@
         "initial": -230.69421500908942,
         "lineage": 77,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:34.972Z"
+        "savedAt": "2027-01-02T03:32:44.934Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2023485068173614,
           0.5488885309640319,
@@ -1675,11 +1676,11 @@
         "initial": -230.69421500908942,
         "lineage": 78,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:35.655Z"
+        "savedAt": "2027-01-02T03:32:45.742Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1335432180471252,
           1.3508836407791815,
@@ -1695,11 +1696,11 @@
         "initial": -230.69421500908942,
         "lineage": 79,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:36.412Z"
+        "savedAt": "2027-01-02T03:32:46.484Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.9233297658385708,
           3.502685410203412,
@@ -1715,11 +1716,11 @@
         "initial": -230.69421500908942,
         "lineage": 80,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:37.435Z"
+        "savedAt": "2027-01-02T03:32:47.685Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.9159907169970685,
           2.6321539755519483,
@@ -1735,11 +1736,11 @@
         "initial": -230.69421500908942,
         "lineage": 81,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:38.642Z"
+        "savedAt": "2027-01-02T03:32:48.562Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2639173048557713,
           1.0886517308559271,
@@ -1755,11 +1756,11 @@
         "initial": -230.69421500908942,
         "lineage": 82,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:39.653Z"
+        "savedAt": "2027-01-02T03:32:49.532Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           1.814584623171017,
@@ -1775,11 +1776,11 @@
         "initial": -230.69421500908942,
         "lineage": 83,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:40.333Z"
+        "savedAt": "2027-01-02T03:32:50.329Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           3.614267494625412,
@@ -1795,11 +1796,11 @@
         "initial": -230.69421500908942,
         "lineage": 84,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:41.070Z"
+        "savedAt": "2027-01-02T03:32:51.790Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2886174739149863,
           0.9435970621788872,
@@ -1815,11 +1816,11 @@
         "initial": -230.69421500908942,
         "lineage": 85,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:41.772Z"
+        "savedAt": "2027-01-02T03:32:52.983Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1641598964389415,
           0.6920831270078194,
@@ -1835,11 +1836,11 @@
         "initial": -230.69421500908942,
         "lineage": 86,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:42.480Z"
+        "savedAt": "2027-01-02T03:32:53.755Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.7574218491478825,
           1.5002160554565491,
@@ -1855,11 +1856,11 @@
         "initial": -230.69421500908942,
         "lineage": 87,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:43.201Z"
+        "savedAt": "2027-01-02T03:32:54.539Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.2328008414583747,
           1.8097025379166005,
@@ -1875,11 +1876,11 @@
         "initial": -230.69421500908942,
         "lineage": 88,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:43.842Z"
+        "savedAt": "2027-01-02T03:32:55.647Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.8246259737410584,
           4.2,
@@ -1895,11 +1896,11 @@
         "initial": -230.69421500908942,
         "lineage": 89,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:45.824Z"
+        "savedAt": "2027-01-02T03:32:56.488Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           0.887448300054064,
           0.4255920365545899,
@@ -1915,11 +1916,11 @@
         "initial": -230.69421500908942,
         "lineage": 90,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:46.458Z"
+        "savedAt": "2027-01-02T03:32:57.318Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.6734710850100964,
           1.6858720848700033,
@@ -1935,11 +1936,11 @@
         "initial": -230.69421500908942,
         "lineage": 91,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:47.255Z"
+        "savedAt": "2027-01-02T03:32:58.086Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.8912512526195497,
           3.885667782508768,
@@ -1955,11 +1956,11 @@
         "initial": -230.69421500908942,
         "lineage": 92,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:47.895Z"
+        "savedAt": "2027-01-02T03:32:58.839Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.8895210596593097,
           3.80736844547093,
@@ -1975,11 +1976,11 @@
         "initial": -230.69421500908942,
         "lineage": 93,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:49.346Z"
+        "savedAt": "2027-01-02T03:32:59.716Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.8455577159230598,
           0.96279088485986,
@@ -1995,11 +1996,11 @@
         "initial": -230.69421500908942,
         "lineage": 94,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:50.038Z"
+        "savedAt": "2027-01-02T03:33:00.542Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           1.1667232197560369,
           0.6696317230258138,
@@ -2015,11 +2016,11 @@
         "initial": -230.69421500908942,
         "lineage": 95,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:50.850Z"
+        "savedAt": "2027-01-02T03:33:01.416Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 78,
+        "round": 79,
         "weights": [
           2,
           2.763836558505893,
@@ -2035,11 +2036,11 @@
         "initial": -230.69421500908942,
         "lineage": 96,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:59:51.528Z"
+        "savedAt": "2027-01-02T03:33:02.261Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 77,
+        "round": 78,
         "weights": [
           1.4876670113166328,
           0.5656603196077052,
@@ -2055,11 +2056,11 @@
         "initial": -230.69421500908942,
         "lineage": 97,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:27.711Z"
+        "savedAt": "2027-01-02T03:31:33.372Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 77,
+        "round": 78,
         "weights": [
           0.36335176601773134,
           0.7639122604709114,
@@ -2075,11 +2076,11 @@
         "initial": -230.69421500908942,
         "lineage": 98,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:28.520Z"
+        "savedAt": "2027-01-02T03:31:34.201Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 77,
+        "round": 78,
         "weights": [
           1.8523124971182552,
           0.4,
@@ -2095,27 +2096,27 @@
         "initial": -230.69421500908942,
         "lineage": 99,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:29.738Z"
+        "savedAt": "2027-01-02T03:31:35.029Z"
       },
       {
         "map": "woodland-saved-robots-v1",
-        "round": 77,
+        "round": 78,
         "weights": [
-          1.9062439634888435,
-          1.2732096771067007,
-          0.25126364585012195,
-          0.9179005659651012,
-          0.3862702114732936,
-          1.4203222761712968,
-          21.5883633449208,
-          4.104764272573637,
-          0.4852506796829402
+          1.9010594157832676,
+          1.777317012223415,
+          0.4665110990032554,
+          0.7597952440055088,
+          0.3993907123321667,
+          1.0414563048575074,
+          20.070688363118098,
+          5.038549113281304,
+          0.39947960274294014
         ],
-        "score": 62.42937966138193,
+        "score": 68.8198609817684,
         "initial": -230.69421500908942,
         "lineage": 100,
         "model": "9155e15453e75e77477a300464daa3f473d6f915ad704040998a25f2cf8af573",
-        "savedAt": "2027-01-01T22:58:30.398Z"
+        "savedAt": "2027-01-02T03:31:35.724Z"
       }
     ]
   }
